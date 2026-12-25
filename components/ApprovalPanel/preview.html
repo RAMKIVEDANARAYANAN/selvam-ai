@@ -1,0 +1,9 @@
+<!-- @dsCard group="Trust" height=514 subtitle="Consent, with its limits spelled out" -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ApprovalPanel</title><style>
+body{margin:0;padding:24px;box-sizing:border-box;background:var(--ivory);color:var(--ink);font-family:var(--font-sans)}
+.r{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.title{margin:0;font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.02em}.head{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:700}header>div>small{font-size:14px;color:var(--ink-secondary)}
+</style></head><body><div id="root"></div><script>
+const { ApprovalPanel } = window.SelvamAI;
+ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement("div", { style: { maxWidth: 460 } }, /* @__PURE__ */ React.createElement(ApprovalPanel, { title: "Pay the school fee early", amount: 9e4, rows: [["To", "Kurinji Matriculation School"], ["From", "Savings ··2082"], ["Pay by", "15 Jan 2027"], ["Discount", "₹10,000, once the school confirms"]], will: "Selvam prepares the payment. You make it in your bank app.", wont: "move money or contact the school.", approveLabel: "Approve plan" })));
+</script></body></html>

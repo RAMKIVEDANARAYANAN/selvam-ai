@@ -1,0 +1,29 @@
+body { margin: 0; background: var(--ivory); color: var(--ink); font-family: var(--font-sans); }
+.app { display: flex; min-height: 100vh; }
+.app-side { display: flex; flex-direction: column; background: var(--emerald); }
+.app-side .sv-side { position: sticky; top: 0; min-height: 100vh; }
+.app-main { flex: 1; min-width: 0; max-width: var(--content-max, 1100px); margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box; }
+.app-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: flex-end; }
+.app-bar .sv-sample { margin: 0 auto 0 0; }
+.app-bottom, .app-more { display: none; }
+.page-title { margin: 0; font-size: 26px; line-height: 34px; }
+h2 { margin: 0; font-size: 18px; }
+.g2, .g3 { display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.note { margin: 0; color: var(--ink-secondary); font-size: 14px; }
+.note.error { color: var(--error-ink); }
+.chat { display: flex; flex-direction: column; gap: 16px; padding-bottom: 8px; }
+.ask-bar { position: sticky; bottom: 0; background: var(--ivory); padding: 12px 0; display: flex; flex-direction: column; gap: 8px; }
+.ask-bar form { display: flex; gap: 8px; }
+.ask-bar input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+@media (max-width: 767px) {
+  .app { display: block; }
+  .app-side { display: none; }
+  .app-main { padding: 16px 16px 160px; }
+  .app-bottom { display: block; position: fixed; inset: auto 0 0 0; z-index: 10; background: var(--card); }
+  .app-more { display: flex; gap: 16px; overflow-x: auto; text-transform: capitalize; }
+  .app-more a { color: var(--green-deep); min-height: 32px; }
+  .ask-bar { bottom: 140px; }
+}

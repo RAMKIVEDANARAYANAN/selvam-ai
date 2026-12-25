@@ -1,0 +1,248 @@
+{
+  "manifestVersion": 3,
+  "name": "Selvam AI",
+  "namespace": "SelvamAI",
+  "files": [
+    "SCREENS.md",
+    "components/ActionTimeline/README.md",
+    "components/Amount/README.md",
+    "components/ApprovalPanel/README.md",
+    "components/AskSelvamScreen/README.md",
+    "components/BottomNav/README.md",
+    "components/Button/README.md",
+    "components/CalendarMonth/README.md",
+    "components/ChatMessage/README.md",
+    "components/ComparisonTable/README.md",
+    "components/Composer/README.md",
+    "components/ConfirmationModal/README.md",
+    "components/DecisionSimulator/README.md",
+    "components/DocumentCard/README.md",
+    "components/EvidenceCard/README.md",
+    "components/HomeScreen/README.md",
+    "components/Icon/README.md",
+    "components/IconButton/README.md",
+    "components/LanguageSwitcher/README.md",
+    "components/MemberSplit/README.md",
+    "components/MetricCard/README.md",
+    "components/ObligationCard/README.md",
+    "components/OpportunityCard/README.md",
+    "components/ReminderBadge/README.md",
+    "components/SampleDataNotice/README.md",
+    "components/SavingsProgress/README.md",
+    "components/SavingsState/README.md",
+    "components/SelectField/README.md",
+    "components/Sidebar/README.md",
+    "components/SpendingBars/README.md",
+    "components/StatusBadge/README.md",
+    "components/Tabs/README.md",
+    "components/TaxReceiptCard/README.md",
+    "components/TextField/README.md",
+    "components/TransactionRow/README.md",
+    "components/TrendChart/README.md",
+    "components/UploadZone/README.md",
+    "components/bundle.css",
+    "components/bundle.js",
+    "components/index.d.ts",
+    "fonts/Manrope-latin-ext.woff2",
+    "fonts/Manrope-latin.woff2",
+    "fonts/NotoSansTamil-tamil.woff2",
+    "tokens.css"
+  ],
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18",
+      "global": "React"
+    },
+    {
+      "name": "react-dom",
+      "version": "18",
+      "global": "ReactDOM"
+    }
+  ],
+  "components": [
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "Triggers one action, named with the verb the person expects."
+    },
+    {
+      "name": "IconButton",
+      "group": "Actions",
+      "summary": "A 44px icon-only control for headers and toolbars."
+    },
+    {
+      "name": "TextField",
+      "group": "Inputs",
+      "summary": "A labelled input with optional prefix, suffix, help and error."
+    },
+    {
+      "name": "SelectField",
+      "group": "Inputs",
+      "summary": "A labelled native dropdown."
+    },
+    {
+      "name": "Tabs",
+      "group": "Navigation",
+      "summary": "Switches between views of the same list."
+    },
+    {
+      "name": "LanguageSwitcher",
+      "group": "Navigation",
+      "summary": "Switches the whole interface between English and Tamil."
+    },
+    {
+      "name": "Sidebar",
+      "group": "Navigation",
+      "summary": "The persistent desktop navigation, on emerald."
+    },
+    {
+      "name": "BottomNav",
+      "group": "Navigation",
+      "summary": "Mobile navigation: five items with Ask Selvam floating above."
+    },
+    {
+      "name": "SavingsState",
+      "group": "Status",
+      "summary": "Shows how real a saving is: potential, approved, in progress or verified."
+    },
+    {
+      "name": "StatusBadge",
+      "group": "Status",
+      "summary": "A short status in words with an icon."
+    },
+    {
+      "name": "ReminderBadge",
+      "group": "Status",
+      "summary": "Turns a due date into days left or days overdue."
+    },
+    {
+      "name": "Amount",
+      "group": "Money",
+      "summary": "Formats rupees with Indian grouping and aligned digits."
+    },
+    {
+      "name": "MetricCard",
+      "group": "Money",
+      "summary": "One headline number with its meaning and certainty."
+    },
+    {
+      "name": "ObligationCard",
+      "group": "Money",
+      "summary": "A bill or fee with its amount, due date, reminders and source."
+    },
+    {
+      "name": "OpportunityCard",
+      "group": "Money",
+      "summary": "A saving Selvam found, with its reason, source and worth."
+    },
+    {
+      "name": "TransactionRow",
+      "group": "Money",
+      "summary": "One transaction in a list."
+    },
+    {
+      "name": "SavingsProgress",
+      "group": "Money",
+      "summary": "Progress toward a goal, counted from deposits only."
+    },
+    {
+      "name": "TaxReceiptCard",
+      "group": "Money",
+      "summary": "A receipt in the Tax Receipt Vault with its eligibility status."
+    },
+    {
+      "name": "EvidenceCard",
+      "group": "Assistant",
+      "summary": "The figures and source behind an answer."
+    },
+    {
+      "name": "ChatMessage",
+      "group": "Assistant",
+      "summary": "One message in a conversation with Selvam."
+    },
+    {
+      "name": "Composer",
+      "group": "Assistant",
+      "summary": "Where people type, speak or upload to Selvam."
+    },
+    {
+      "name": "ApprovalPanel",
+      "group": "Trust",
+      "summary": "Asks for consent and says exactly what it covers."
+    },
+    {
+      "name": "ActionTimeline",
+      "group": "Trust",
+      "summary": "Tracks an approved action from discovery to proof."
+    },
+    {
+      "name": "ConfirmationModal",
+      "group": "Trust",
+      "summary": "A dialog for a confirmation or a short settings form."
+    },
+    {
+      "name": "DocumentCard",
+      "group": "Documents",
+      "summary": "A stored document and what Selvam read from it."
+    },
+    {
+      "name": "UploadZone",
+      "group": "Documents",
+      "summary": "One place to add any bill, receipt or statement."
+    },
+    {
+      "name": "ComparisonTable",
+      "group": "Decisions",
+      "summary": "Compares options on the same rows."
+    },
+    {
+      "name": "DecisionSimulator",
+      "group": "Decisions",
+      "summary": "Compares a discounted upfront fee with instalments, using present value."
+    },
+    {
+      "name": "SpendingBars",
+      "group": "Charts",
+      "summary": "Spending by category as ranked bars."
+    },
+    {
+      "name": "TrendChart",
+      "group": "Charts",
+      "summary": "Monthly totals with the current month emphasised."
+    },
+    {
+      "name": "MemberSplit",
+      "group": "Charts",
+      "summary": "Shared and individual spending for up to three groups."
+    },
+    {
+      "name": "CalendarMonth",
+      "group": "Charts",
+      "summary": "A month of due dates."
+    },
+    {
+      "name": "SampleDataNotice",
+      "group": "Status",
+      "summary": "Marks demo data."
+    },
+    {
+      "name": "Icon",
+      "group": "Foundations",
+      "summary": "Draws an icon from the system set."
+    },
+    {
+      "name": "AskSelvamScreen",
+      "group": "Example screens",
+      "summary": "An example of the mobile assistant in Tamil.",
+      "page": true
+    },
+    {
+      "name": "HomeScreen",
+      "group": "Example screens",
+      "summary": "An example of the desktop home dashboard.",
+      "page": true
+    }
+  ],
+  "assetGroups": []
+}

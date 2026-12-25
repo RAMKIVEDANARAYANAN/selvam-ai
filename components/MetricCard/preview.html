@@ -1,0 +1,9 @@
+<!-- @dsCard group="Money" height=220 subtitle="One number, what it means, how sure we are" -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>MetricCard</title><style>
+body{margin:0;padding:24px;box-sizing:border-box;background:var(--ivory);color:var(--ink);font-family:var(--font-sans)}
+.r{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.title{margin:0;font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.02em}.head{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:700}header>div>small{font-size:14px;color:var(--ink-secondary)}
+</style></head><body><div id="root"></div><script>
+const { MetricCard } = window.SelvamAI;
+ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement("div", { className: "g" }, /* @__PURE__ */ React.createElement(MetricCard, { label: "Could save each month", value: 1049, per: "month", state: "potential", note: "From 2 opportunities." }), /* @__PURE__ */ React.createElement(MetricCard, { label: "Saved, verified", value: 450, per: "month", state: "verified", evidence: "December bill", note: "Mobile plan changed in November." }), /* @__PURE__ */ React.createElement(MetricCard, { tone: "brand", label: "Available until 31 Dec", value: 42300, note: "After bills due this month." })));
+</script></body></html>

@@ -1,0 +1,33 @@
+{
+ "922132f9cd4e0f854096b78f7e1000c6865170a3da5f513e02a9bdab5bf1a152": {
+  "doc_type": "fee_notice",
+  "provider": "Sunrise Public School (SAMPLE)",
+  "amount": 100000,
+  "date": "2027-01-15",
+  "discount_percent": 10,
+  "late_fee": 500,
+  "instalment_dates": [
+   "2027-01-15",
+   "2027-04-15",
+   "2027-07-15",
+   "2027-10-15"
+  ],
+  "purpose": "Annual tuition fee"
+ },
+ "b1e2cebd73d395fbaa4e603bba500f30a67c1dbf3fec06337523395b625341cd": {
+  "doc_type": "payment_receipt",
+  "provider": "Sunrise Public School (SAMPLE)",
+  "amount": 90000,
+  "date": "2027-01-10",
+  "purpose": "Annual tuition fee",
+  "payment_method": "UPI"
+ },
+ "f1fefa1dd14bbca72174e0aa2f956857a539dc45120fc431ba3cbb13f2f53149": {
+  "doc_type": "donation_receipt",
+  "provider": "Sample Temple Trust (SAMPLE)",
+  "amount": 5000,
+  "date": "2026-12-12",
+  "purpose": "Anna Prasadam donation",
+  "payment_method": "UPI"
+ }
+}

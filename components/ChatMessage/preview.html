@@ -1,0 +1,9 @@
+<!-- @dsCard group="Assistant" height=560 subtitle="Selvam and family, in three languages" -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ChatMessage</title><style>
+body{margin:0;padding:24px;box-sizing:border-box;background:var(--ivory);color:var(--ink);font-family:var(--font-sans)}
+.r{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.title{margin:0;font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.02em}.head{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:700}header>div>small{font-size:14px;color:var(--ink-secondary)}
+</style></head><body><div id="root"></div><script>
+const { ChatMessage, EvidenceCard } = window.SelvamAI;
+ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement("div", { style: { display: "grid", gap: 20 } }, /* @__PURE__ */ React.createElement(ChatMessage, { from: "user", lang: "ta", time: "9:12 am" }, "இந்த மாதம் என்னென்ன bills கட்டணும்?"), /* @__PURE__ */ React.createElement(ChatMessage, { lang: "ta", spoken: true, time: "9:12 am", evidence: /* @__PURE__ */ React.createElement(EvidenceCard, { title: "டிசம்பர் 31 வரை", rows: [["Apartment maintenance", "₹4,500"], ["Credit card", "₹18,640"]], total: ["மொத்தம்", "₹23,140"], source: "2 ஆவணங்கள்" }) }, "இரண்டு bills இருக்கு. Apartment maintenance இரண்டு நாள் தாமதம், அதை முதலில் கட்டுங்க."), /* @__PURE__ */ React.createElement(ChatMessage, { from: "user", time: "9:14 am", attachment: "School fee notice.pdf" }, "Upfront pay panna nalladha?")));
+</script></body></html>

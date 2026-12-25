@@ -1,0 +1,9 @@
+<!-- @dsCard group="Navigation" height=110 subtitle="Filters one list; arrow keys move" -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tabs</title><style>
+body{margin:0;padding:24px;box-sizing:border-box;background:var(--ivory);color:var(--ink);font-family:var(--font-sans)}
+.r{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.title{margin:0;font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.02em}.head{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:700}header>div>small{font-size:14px;color:var(--ink-secondary)}
+</style></head><body><div id="root"></div><script>
+const { Tabs } = window.SelvamAI;
+ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement(Tabs, { label: "Obligations", items: [{ id: "u", label: "Upcoming", count: 4 }, { id: "o", label: "Overdue", count: 1 }, { id: "p", label: "Paid" }, { id: "r", label: "Recurring", count: 7 }] }));
+</script></body></html>

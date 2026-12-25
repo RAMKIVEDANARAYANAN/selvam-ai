@@ -1,0 +1,9 @@
+<!-- @dsCard group="Status" height=150 subtitle="Days left, worked out from the due date" -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ReminderBadge</title><style>
+body{margin:0;padding:24px;box-sizing:border-box;background:var(--ivory);color:var(--ink);font-family:var(--font-sans)}
+.r{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.title{margin:0;font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.02em}.head{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:700}header>div>small{font-size:14px;color:var(--ink-secondary)}
+</style></head><body><div id="root"></div><script>
+const { ReminderBadge } = window.SelvamAI;
+ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement("div", { style: { display: "grid", gap: 12 } }, ["en", "ta"].map((l) => /* @__PURE__ */ React.createElement("div", { className: "r", key: l }, [["2027-01-15"], ["2026-12-28"], ["2026-12-24"], ["2026-12-22"], ["2026-12-20", "marked"], ["2026-12-10", "verified"]].map(([d, s]) => /* @__PURE__ */ React.createElement(ReminderBadge, { key: d, due: d, status: s, today: "2026-12-24", lang: l }))))));
+</script></body></html>

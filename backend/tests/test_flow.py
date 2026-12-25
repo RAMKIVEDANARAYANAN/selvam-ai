@@ -1,0 +1,52 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from app import config, sarvam
+
+FEE = {"doc_type": "fee_notice", "provider": "Sunrise Public School", "amount": 100000, "date": "2027-01-15",
+       "discount_percent": 10, "late_fee": 500,
+       "instalment_dates": ["2027-01-15", "2027-04-15", "2027-07-15", "2027-10-15"]}
+RECEIPT = {"doc_type": "payment_receipt", "provider": "Sunrise Public School", "amount": 90000, "date": "2027-01-10"}
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DB_PATH", str(tmp_path / "test.db"))
+    from app import db, main
+    db.init()
+    with TestClient(main.app) as c:
+        yield c
+
+
+def upload(client, monkeypatch, fields, content):
+    monkeypatch.setattr(sarvam, "extract", lambda *a: fields)
+    doc = client.post("/api/documents", files={"file": (f"{content}.png", content.encode(), "image/png")}).json()
+    return client.post(f"/api/documents/{doc['id']}/confirm", json=fields)
+
+
+def test_saving_is_verified_only_by_a_matching_receipt(client, monkeypatch):
+    assert upload(client, monkeypatch, FEE, "notice").status_code == 200
+    home = client.get("/api/home").json()
+    assert home["potential"] == 10000
+    oid = next(o["id"] for o in home["opportunities"] if o["saving"] == 10000)
+
+    assert client.post(f"/api/opportunities/{oid}/approve").json()["state"] == "approved"
+    assert client.get("/api/home").json()["verified"] == 1200
+
+    upload(client, monkeypatch, {**RECEIPT, "amount": 25000}, "wrong")
+    assert client.get("/api/home").json()["verified"] == 1200
+
+    upload(client, monkeypatch, RECEIPT, "receipt")
+    assert client.get("/api/home").json()["verified"] == 11200
+
+
+def test_same_file_is_not_added_twice(client, monkeypatch):
+    upload(client, monkeypatch, FEE, "notice")
+    again = client.post("/api/documents", files={"file": ("n.png", b"notice", "image/png")}).json()
+    assert again["duplicate"] is True
+
+
+def test_visitors_do_not_see_each_others_data(client, monkeypatch):
+    upload(client, monkeypatch, FEE, "notice")
+    client.cookies.clear()
+    assert client.get("/api/documents").json() == []

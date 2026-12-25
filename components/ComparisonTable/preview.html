@@ -1,0 +1,13 @@
+<!-- @dsCard group="Decisions" height=532 subtitle="Options side by side" -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ComparisonTable</title><style>
+body{margin:0;padding:24px;box-sizing:border-box;background:var(--ivory);color:var(--ink);font-family:var(--font-sans)}
+.r{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.title{margin:0;font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.02em}.head{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:700}header>div>small{font-size:14px;color:var(--ink-secondary)}
+</style></head><body><div id="root"></div><script>
+const { ComparisonTable, compareFee, formatINR } = window.SelvamAI;
+ReactDOM.createRoot(document.getElementById("root")).render((() => {
+  const base = { fee: 1e5, discount: 10, tax: 31.2, cost: 0, payOn: "2027-01-15", instalments: ["2027-06-01", "2027-09-01", "2027-12-01", "2028-03-01"] };
+  const a = (r) => formatINR(Math.round(compareFee({ ...base, rate: r }).benefit));
+  return /* @__PURE__ */ React.createElement(ComparisonTable, { caption: "School fee: pay upfront, or keep the money until each instalment", options: [{ name: "Pay upfront", note: "₹90,000 on 15 Jan" }, { name: "Savings account", note: "then instalments" }, { name: "Fixed deposit", note: "then instalments" }, { name: "Government bonds", note: "then instalments" }, { name: "Gold", note: "then instalments" }, { name: "Equity", note: "then instalments" }], rows: [{ label: "You pay the school", values: ["₹90,000", "₹1,00,000", "₹1,00,000", "₹1,00,000", "₹1,00,000", "₹1,00,000"] }, { label: "Assumed return, before tax", values: ["None needed", "2.5%", "6.5%", "6.5%", "Not projected", "Not projected"] }, { label: "Getting money out", values: ["Already spent", "Any time", "Penalty if early", "Price can move", "Same day to a few days", "A few days"] }, { label: "Risk by first instalment", values: ["Very low", "Very low", "Low", "Low to medium", "High", "Very high"] }, { label: "Upfront is ahead by", strong: true, values: ["—", a(2.5), a(6.5), a(6.5), "Can’t say", "Can’t say"] }] });
+})());
+</script></body></html>

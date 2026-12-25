@@ -1,0 +1,9 @@
+<!-- @dsCard group="Charts" height=490 subtitle="Bills on their due dates" -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CalendarMonth</title><style>
+body{margin:0;padding:24px;box-sizing:border-box;background:var(--ivory);color:var(--ink);font-family:var(--font-sans)}
+.r{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.title{margin:0;font-size:28px;line-height:36px;font-weight:700;letter-spacing:-.02em}.head{margin:0 0 8px;font-size:20px;line-height:28px;font-weight:700}header>div>small{font-size:14px;color:var(--ink-secondary)}
+</style></head><body><div id="root"></div><script>
+const { CalendarMonth } = window.SelvamAI;
+ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement(CalendarMonth, { month: "2026-12", today: "2026-12-24", events: [{ date: "2026-12-10", title: "Broadband", amount: 1199, status: "paid" }, { date: "2026-12-22", title: "Maintenance", amount: 4500 }, { date: "2026-12-28", title: "Credit card", amount: 18640 }] }));
+</script></body></html>

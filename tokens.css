@@ -1,0 +1,183 @@
+/* Selvam AI — generated from tokens.json */
+:root, [data-theme="light"] {
+  --emerald: #123b2e; /* Brand anchor: Sidebar, the one brand MetricCard, simulator result, chart bars. Carries `on-green` text and `gold` accents. */
+  --emerald-raised: #1d4d3d; /* Hover and dividers on `emerald`. */
+  --emerald-line: #5f8878; /* Control outline on `emerald`, at least 3:1. */
+  --green: #19845b; /* Primary button fill, progress bars and the verified mark. Text on it is `on-green` (4.7:1). As text use `green-deep`. */
+  --green-deep: #147049; /* Links, quiet buttons and verified-saving text on `card`, `ivory` and `green-tint`; hover of a `green` fill. */
+  --green-tint: #e8f4ec; /* Selected navigation, icon tiles, the user chat bubble, verified backgrounds. */
+  --gold: #d7af59; /* Opportunities and highlights: large fills, and accents on `emerald`. Too light for text or thin marks on white; use `gold-ink` there. */
+  --gold-ink: #7d5b12; /* Opportunity text, state marks and the budget line on `card`, `ivory` and `gold-tint`. */
+  --gold-tint: #fbf5e6; /* Background for estimated savings and approved-but-unpaid notices. */
+  --ivory: #f8f9f5; /* Page background and quiet insets inside cards. */
+  --card: #ffffff; /* Cards, inputs, dialogs, mobile navigation. */
+  --border: #e7ebe7; /* Card edges and row dividers. Decorative only; never the sole edge of a control. */
+  --border-control: #7f8c85; /* Edges of inputs, secondary buttons and drop zones; at least 3:1 on `card`, `ivory` and `green-tint`. */
+  --ink: #17251f; /* Primary text on every light ground. */
+  --ink-secondary: #5b6961; /* Labels, captions and supporting text on every light ground. */
+  --ink-muted: #718078; /* The brief’s secondary text color. It reaches only 4.1:1 on `card`, so use it for text 24px and up or for icons. Smaller text uses `ink-secondary`. */
+  --on-green: #ffffff; /* Text and icons on `green`, `green-deep`, `emerald` and `error-ink`. */
+  --warning: #e5a33a; /* Large warning fills with `ink` text on top. Not for text or thin marks on white. */
+  --warning-ink: #8a5607; /* Due soon, needs checking: text and icons on `card`, `ivory` and `warning-tint`. */
+  --warning-tint: #fdf1de; /* Background of warning badges and calendar days. */
+  --error: #d9534f; /* Overdue and failed, as a large fill or an icon on `card`. It reaches 4.0:1 there, so text uses `error-ink`. */
+  --error-ink: #b3322e; /* Overdue, missed and failed text on `card`, `ivory` and `error-tint`; fill of a danger button. */
+  --error-tint: #fbeae9; /* Background of overdue badges and calendar days. */
+  --focus: var(--emerald); /* Focus ring, 2px solid with a 2px gap. On `emerald` it switches to `gold`. */
+  --scrim: rgba(18,59,46,0.55); /* Behind dialogs. */
+  --chart-past: #6f9685; /* Earlier months in TrendChart; the current month is `emerald`. */
+  --member-1: #2f6fb0; /* First group in household charts, usually Shared. Charts only. */
+  --member-2: #b0563c; /* Second group in household charts. Charts only. */
+  --member-3: #7c5ba6; /* Third group in household charts. Charts only. */
+  --shadow-card: 0 1px 2px #17251f0f; /* Cards and the composer at rest. */
+  --shadow-overlay: 0 4px 10px #17251f1a, 0 16px 40px -8px #17251f38; /* Dialogs and the floating Ask Selvam button. */
+}
+:root {
+  --space-1: 4px; /* Icon to text. */
+  --space-2: 8px; /* Between buttons; inside badges and controls. */
+  --space-3: 12px; /* Between related rows. */
+  --space-4: 16px; /* Between cards; mobile page margin. */
+  --space-5: 20px; /* Card padding. */
+  --space-6: 24px; /* Between page sections; dialog and simulator padding. */
+  --space-8: 32px; /* Desktop page margin. */
+  --space-12: 48px; /* Above a new topic on a long page. */
+  --radius-xs: 4px; /* Tooltips, bar ends. */
+  --radius-sm: 8px; /* Inputs and calendar days. */
+  --radius-md: 12px; /* Buttons, icon tiles, insets. */
+  --radius-lg: 16px; /* Cards, chat bubbles, the composer. */
+  --radius-xl: 20px; /* Dialogs. */
+  --radius-full: 9999px; /* Badges, avatars, the floating Ask Selvam button. */
+  --control: 44px; /* Minimum height of buttons, inputs and icon buttons, on every screen size. */
+  --sidebar: 256px; /* Sidebar width. */
+  --content-max: 1200px; /* Maximum width of the main column. */
+  --font-sans: "Manrope", "Noto Sans Tamil", system-ui, sans-serif;
+  --font-tamil: "Noto Sans Tamil", "Manrope", system-ui, sans-serif;
+  --text-title: 700 28px/36px var(--font-sans); /* Screen titles; one per screen. */
+  --text-heading: 700 20px/28px var(--font-sans); /* Section and dialog headings. */
+  --text-subheading: 700 16px/24px var(--font-sans); /* Card titles. */
+  --text-body: 400 15px/24px var(--font-sans); /* Reading text and chat; 65 characters a line at most. */
+  --text-support: 400 14px/21px var(--font-sans); /* Card descriptions and facts. */
+  --text-caption: 500 13px/18px var(--font-sans); /* Metadata and badges; the smallest text outside the calendar. */
+  --text-money-hero: 700 44px/52px var(--font-sans); /* The single result of a decision; one per screen. */
+  --text-money-lg: 700 28px/36px var(--font-sans); /* Metric and bill amounts. */
+  --text-money-md: 700 16px/24px var(--font-sans); /* Amounts in rows and comparisons. */
+  --text-ta-title: 700 26px/42px var(--font-tamil); /* Screen titles in Tamil. */
+  --text-ta-subheading: 700 16px/27px var(--font-tamil); /* Card titles in Tamil. */
+  --text-ta-body: 400 15px/27px var(--font-tamil); /* Reading text and chat in Tamil and Tanglish. */
+  --text-ta-caption: 500 13px/22px var(--font-tamil); /* Metadata and badges in Tamil. */
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.heading {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.subheading {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.support {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.money-hero {
+  font-family: var(--font-sans);
+  font-size: 44px;
+  line-height: 52px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.money-lg {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.money-md {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.ta-title {
+  font-family: var(--font-tamil);
+  font-size: 26px;
+  line-height: 42px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.ta-subheading {
+  font-family: var(--font-tamil);
+  font-size: 16px;
+  line-height: 27px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.ta-body {
+  font-family: var(--font-tamil);
+  font-size: 15px;
+  line-height: 27px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.ta-caption {
+  font-family: var(--font-tamil);
+  font-size: 13px;
+  line-height: 22px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("fonts/Manrope-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("fonts/Manrope-latin-ext.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4;
+}
+@font-face {
+  font-family: "Noto Sans Tamil";
+  src: url("fonts/NotoSansTamil-tamil.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+25CC;
+}
