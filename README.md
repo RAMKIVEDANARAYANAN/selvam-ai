@@ -7,6 +7,17 @@ save, and **whether the saving really happened**.
 
 `8 Sarvam products` · `10 Indian languages and English` · `Voice in, voice out` · `No sign-up`
 
+| Sarvam service | Model / API | What it does in Selvam | How it helps the family |
+| --- | --- | --- | --- |
+| **Vision** | `doc_ai.extract` | Turns a notice, bill or receipt into structured fields | No typing, and the discount and last date are picked up |
+| **Chat** | `sarvam-105b` | Answers questions from the household's records | They can ask in Tamil or Tanglish, not only English |
+| **Translate** | `mayura:v1` | Puts the screens and answers into the chosen Indian language | Grandparents and parents can use the same app |
+| **Dictate** | `dictate.transcribe` | Writes a spoken expense, without filler words and with figures as digits | Say it while it is fresh, with nothing to type |
+| **Sarvam Prism** | Decisions API, `sarvam-prism` | Sorts each expense into a category; turns away off-topic questions | Tidy records, and an assistant that stays on the family's money |
+| **Token Factory** | `embeddinggemma-2` on `/v2/embeddings` | Searches transactions by meaning | Type காய்கறி and find the vegetables entry |
+| **Speech to text** | `saaras:v4` | Turns a spoken question into text | Anyone who finds typing Tamil hard can speak instead |
+| **Text to speech** | `bulbul:v4-flash` | Reads an answer aloud | Elders and busy parents can listen |
+
 **[Open the live app](https://selvam-ai.onrender.com)** · **[Watch the demo video](https://www.youtube.com/watch?v=Y5I47cqNmbA)**
 
 The app runs on a free server: after a quiet spell, the first visit takes about a minute to wake it.
