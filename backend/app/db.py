@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS events (
 CREATE TABLE IF NOT EXISTS receipts (
   id INTEGER PRIMARY KEY, sid TEXT, organisation TEXT, date TEXT, amount INTEGER, purpose TEXT,
   method TEXT, registration TEXT, relevance TEXT, eligibility TEXT, document_id INTEGER);
+CREATE TABLE IF NOT EXISTS expenses (
+  id INTEGER PRIMARY KEY, sid TEXT, date TEXT, text TEXT, amount INTEGER, category TEXT);
 CREATE TABLE IF NOT EXISTS translations (lang TEXT, source TEXT, text TEXT, PRIMARY KEY (lang, source));
 """
 

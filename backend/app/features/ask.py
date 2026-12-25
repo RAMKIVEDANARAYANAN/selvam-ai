@@ -95,6 +95,20 @@ class Question(BaseModel):
     lang: str = Field("en", max_length=5)
 
 
+OFF_TOPIC = "I can help with your family's money: bills, savings, spending, income and documents."
+
+
+def off_topic(text: str) -> bool:
+    """Sarvam Prism's view of whether this is about family money. Lets the question through if unsure or unavailable."""
+    try:
+        answer = sarvam.decide(text, {"type": "noul", "instructions":
+                               "Is this a question about a family's own money, bills, income, spending, savings or documents?"})
+        return answer["noul"] < 0.15
+    except Exception:
+        log.exception("Topic check failed")
+        return False
+
+
 @router.post("/ask", dependencies=[Depends(limits.ai_call)])
 def ask(q: Question, request: Request):
     data, cards = records(request.state.sid)
@@ -104,6 +118,8 @@ def ask(q: Question, request: Request):
     wanted = reply_language(q.text) if direct or lang == "en" else "English only"
     if lang == "ta" and not TANGLISH.search(q.text):
         wanted = reply_language("\u0B85")
+    if off_topic(q.text):
+        return {"answer": (lang != "en" and translate.one(OFF_TOPIC, lang)) or OFF_TOPIC, "evidence": []}
     try:
         reply = sarvam.chat(SYSTEM, f"RECORDS:\n{json.dumps(data, ensure_ascii=False)}\n\nQUESTION: {q.text}\n\nREPLY IN: {wanted}")
         if not reply:

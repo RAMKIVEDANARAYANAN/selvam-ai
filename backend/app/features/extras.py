@@ -1,7 +1,7 @@
 """Tax vault, family, transactions and goals. Family, transactions and goals are sample data."""
 from fastapi import APIRouter, Request
 
-from .. import db
+from .. import db, transactions
 
 router = APIRouter()
 
@@ -24,16 +24,8 @@ def family():
 
 
 @router.get("/transactions")
-def transactions():
-    t = lambda date, merchant, description, amount, category, **x: dict(
-        date=date, merchant=merchant, description=description, amount=amount, category=category,
-        account="Sample Bank", **x)
-    return [t("2026-12-22", "Sample Grocers", "UPI payment", -2380, "Groceries"),
-            t("2026-12-22", "Sample Grocers", "UPI payment", -2380, "Groceries", duplicate=True),
-            t("2026-12-20", "Sample Mobile", "Postpaid bill", -599, "Mobile"),
-            t("2026-12-18", "City Fuel", "Card payment", -3200, "Fuel"),
-            t("2026-12-15", "Apartment Association", "Maintenance", -3500, "Home"),
-            t("2026-12-01", "Employer", "Salary", 145000, "Income", type="income")]
+def listing(request: Request):
+    return transactions.all_for(request.state.sid)
 
 
 @router.get("/goals")

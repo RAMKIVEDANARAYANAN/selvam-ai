@@ -3,6 +3,7 @@ import base64
 import json
 import time
 
+import httpx
 from sarvamai import SarvamAI
 
 from . import config
@@ -55,6 +56,29 @@ def translate(text: str, language: str) -> str:
     return _client().text.translate(
         input=text, source_language_code="en-IN", target_language_code=language, model="mayura:v1",
         mode="modern-colloquial", numerals_format="international").translated_text.strip()
+
+
+def dictate(data: bytes, mime: str) -> str:
+    """Finished text from a short recording: fillers removed and numbers written as digits."""
+    return _client().dictate.transcribe(file=("expense", data, mime)).text.strip()
+
+
+def decide(state: str, question: dict) -> dict:
+    """One typed question for Sarvam Prism. Returns its answer with calibrated probabilities."""
+    response = _client().decisions.create(model="sarvam-prism", state=state, questions={"q": question})
+    answer = response.answers["q"]
+    return answer if isinstance(answer, dict) else answer.dict()
+
+
+def embed(texts: list[str]) -> list[list[float]]:
+    """Vectors from EmbeddingGemma 2 on Sarvam Token Factory."""
+    if not config.SARVAM_API_KEY:
+        raise RuntimeError("SARVAM_API_KEY is not set")
+    response = httpx.post("https://api.sarvam.ai/v2/embeddings", timeout=30,
+                          headers={"api-subscription-key": config.SARVAM_API_KEY},
+                          json={"model": "embeddinggemma-2", "input": texts})
+    response.raise_for_status()
+    return [item["embedding"] for item in response.json()["data"]]
 
 
 def transcribe(data: bytes, mime: str) -> str:

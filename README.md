@@ -5,7 +5,7 @@
 Upload a school fee notice, ask about it in your own language, and Selvam shows what you owe, what you could
 save, and **whether the saving really happened**.
 
-`5 Sarvam services` · `10 Indian languages and English` · `Voice in, voice out` · `No sign-up`
+`8 Sarvam products` · `10 Indian languages and English` · `Voice in, voice out` · `No sign-up`
 
 **[Open the live app](https://selvam-ai.onrender.com)** · **[Watch the demo video](https://www.youtube.com/watch?v=Y5I47cqNmbA)**
 
@@ -25,7 +25,8 @@ No account or real documents needed. The app comes with a sample family and samp
 | 4 | Go to approval and approve | The saving is *approved*, not yet counted |
 | 5 | **Documents** → *Fee payment receipt* → confirm | The receipt matches, and the saving turns **verified** |
 | 6 | **Ask Selvam** → tap a Tamil or Tanglish question, then **Listen** | An answer with its evidence, read aloud |
-| 7 | Pick **हिन्दी**, **తెలుగు** or another language at the top | The screens and new answers follow |
+| 7 | **Transactions** → **Say an expense**, then search in your language | Dictate writes it, Sarvam Prism sorts it, and search finds it by meaning |
+| 8 | Pick **हिन्दी**, **తెలుగు** or another language at the top | The screens and new answers follow |
 
 ## A resolution that needs proof
 
@@ -108,12 +109,13 @@ Answers come with the records they are based on.
 | My Obligations | Bills to pay, verified bills and a calendar |
 | Save More | Each saving as potential, approved, in progress or verified, with a timeline |
 | TaxSaathi | A vault for donation and payment receipts, and a list of documents still missing |
-| Transactions, Family, Savings Goals | Sample views of the household |
+| Transactions | Say an expense, and search by meaning in any language |
+| Family, Savings Goals | Sample views of the household |
 | Reports | Download bills and savings as CSV |
 
 ## How Selvam uses the Sarvam AI ecosystem
 
-Five Sarvam services cover the whole journey from paper to a spoken answer, with one API key and one SDK
+Eight Sarvam products cover the whole journey from paper to a spoken answer, with one API key and one SDK
 ([`sarvamai`](https://pypi.org/project/sarvamai/)). All calls are in a single file,
 [backend/app/sarvam.py](backend/app/sarvam.py).
 
@@ -130,6 +132,12 @@ flowchart TB
     M -->|answer and screens| U
     L -->|on Listen| T[Bulbul v4 Flash<br/>text to speech]
     T -->|audio| U
+    U -->|spoken expense| D[Dictate]
+    D -->|text| P[Sarvam Prism]
+    P -->|category, confirmed by you| R
+    U -->|search words| E[Token Factory<br/>EmbeddingGemma 2]
+    R --> E
+    U -.->|is it about family money?| P
 ```
 
 | Sarvam service | Model / API | What it does in Selvam | How it helps the family |
@@ -137,6 +145,9 @@ flowchart TB
 | **Vision** | `doc_ai.extract` | Turns a notice, bill or receipt into structured fields | No typing, and the discount and last date are picked up |
 | **Chat** | `sarvam-105b` | Answers questions from the household's records | They can ask in Tamil or Tanglish, not only English |
 | **Translate** | `mayura:v1` | Puts the screens and answers into the chosen Indian language | Grandparents and parents can use the same app |
+| **Dictate** | `dictate.transcribe` | Writes a spoken expense, without filler words and with figures as digits | Say it while it is fresh, with nothing to type |
+| **Sarvam Prism** | Decisions API, `sarvam-prism` | Sorts each expense into a category; turns away off-topic questions | Tidy records, and an assistant that stays on the family's money |
+| **Token Factory** | `embeddinggemma-2` on `/v2/embeddings` | Searches transactions by meaning | Type காய்கறி and find the vegetables entry |
 | **Speech to text** | `saaras:v4` | Turns a spoken question into text | Anyone who finds typing Tamil hard can speak instead |
 | **Text to speech** | `bulbul:v4-flash` | Reads an answer aloud | Elders and busy parents can listen |
 
@@ -177,6 +188,18 @@ Answer:   Sunrise Public School annual tuition fee ₹1,00,000. Bulk-a pay panna
 ```
 
 The word "potential" matters: nothing has been paid or proven yet.
+
+### Dictate, Sarvam Prism and Token Factory: everyday spending
+
+- **Dictate:** press **Say an expense** and speak for up to 25 seconds. The amount is read from the text, and
+  nothing is saved until you confirm it.
+- **Sarvam Prism:** returns a probability for each category, not free text, so there is nothing to parse. Before
+  a question reaches Sarvam 105B, Prism also judges whether it is about family money. Only a clear "no" is turned
+  away, and if the check fails the question goes through.
+- **Token Factory:** EmbeddingGemma 2 turns the search words and each transaction into vectors, so a search in one
+  Indian language finds entries written in English.
+
+See [spending.py](backend/app/features/spending.py).
 
 ### Ten Indian languages
 
@@ -237,11 +260,12 @@ flowchart LR
 ```text
 backend/app/         FastAPI app
   sarvam.py          every Sarvam call
+  transactions.py    sample and spoken expenses
   translate.py       ten languages, saved translations, figure check
   calc.py            pay in full versus instalments
   limits.py          rate limits for AI calls
   seed.py, db.py     sample household and storage
-  features/          ask, documents, home, languages, obligations, savings, extras
+  features/          ask, documents, home, languages, obligations, savings, spending, extras
 backend/tests/       tests (Sarvam is replaced, so they use no credit)
 frontend/src/        React app; screens/ holds one file per screen
 components/          design system
@@ -276,6 +300,8 @@ Interactive documentation is at `/docs` when the server is running.
 | `POST /api/decisions/compare` | Pay in full versus instalments |
 | `POST /api/ask` | Ask Selvam (Sarvam 105B) |
 | `POST /api/speech/transcribe`, `/api/speech/say` | Saaras v4 and Bulbul v4 Flash |
+| `POST /api/expenses/hear`, `/api/expenses` | Say an expense (Dictate, Prism), then save it |
+| `POST /api/transactions/search` | Search by meaning (Token Factory) |
 | `POST /api/translate` | On-screen text in the chosen language (Sarvam Translate) |
 | `GET /api/tax`, `/family`, `/transactions`, `/goals` | Supporting screens |
 | `POST /api/reset`, `GET /api/health` | Reset your demo data; health check |
@@ -326,7 +352,6 @@ Planned next, not yet in this code:
 - Bank statement analysis, budgets and expenses by voice
 - Life goal planner and a PDF financial plan
 - Bill reminders by SMS, sign-in, an admin console and AI evaluations
-- More of the Sarvam platform, such as dictation for adding expenses
 
 ## Credits
 
