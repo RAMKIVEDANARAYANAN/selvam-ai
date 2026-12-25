@@ -5,7 +5,7 @@
 Upload a school fee notice, ask about it in your own language, and Selvam shows what you owe, what you could
 save, and **whether the saving really happened**.
 
-`4 Sarvam services` · `Tamil, Tanglish and English` · `Voice in, voice out` · `No sign-up`
+`5 Sarvam services` · `10 Indian languages and English` · `Voice in, voice out` · `No sign-up`
 
 **[Open the live app](https://selvam-ai.onrender.com)** · **[Watch the demo video](https://www.youtube.com/watch?v=Y5I47cqNmbA)**
 
@@ -25,6 +25,7 @@ No account or real documents needed. The app comes with a sample family and samp
 | 4 | Go to approval and approve | The saving is *approved*, not yet counted |
 | 5 | **Documents** → *Fee payment receipt* → confirm | The receipt matches, and the saving turns **verified** |
 | 6 | **Ask Selvam** → tap a Tamil or Tanglish question, then **Listen** | An answer with its evidence, read aloud |
+| 7 | Pick **हिन्दी**, **తెలుగు** or another language at the top | The screens and new answers follow |
 
 ## A resolution that needs proof
 
@@ -36,11 +37,11 @@ act, prove it.**
 | Bills are often typed in by hand | It reads them from the notice itself |
 | Shows what you *might* save | Separates potential, approved, in progress and **verified** |
 | A saving is often taken on trust | Counts a saving only when the receipt matches amount, school and deadline |
-| English first | Tamil and Tanglish questions, with voice |
+| English first | Ten Indian languages, Tanglish questions and voice |
 | The AI does the arithmetic | Python does the money maths; the model only explains it |
 
 **Contents:** [Problem](#the-problem) · [What Selvam does](#what-selvam-does) · [Sarvam AI ecosystem](#how-selvam-uses-the-sarvam-ai-ecosystem) ·
-[Architecture](#architecture) · [Trust and safety](#trust-and-safety) · [API](#api) ·
+[Languages](#ten-indian-languages) · [Architecture](#architecture) · [Trust and safety](#trust-and-safety) · [API](#api) ·
 [Run it](#run-locally) · [Deploy](#deploy-to-render) · [What is simulated](#what-is-simulated) · [Roadmap](#roadmap)
 
 ## The problem
@@ -110,11 +111,9 @@ Answers come with the records they are based on.
 | Transactions, Family, Savings Goals | Sample views of the household |
 | Reports | Download bills and savings as CSV |
 
-Main headings switch between English and Tamil.
-
 ## How Selvam uses the Sarvam AI ecosystem
 
-Four Sarvam services cover the whole journey from paper to a spoken answer, with one API key and one SDK
+Five Sarvam services cover the whole journey from paper to a spoken answer, with one API key and one SDK
 ([`sarvamai`](https://pypi.org/project/sarvamai/)). All calls are in a single file,
 [backend/app/sarvam.py](backend/app/sarvam.py).
 
@@ -126,7 +125,9 @@ flowchart TB
     V -->|structured fields, checked by you| R[(Household records)]
     S -->|text| L
     R --> L
-    L -->|answer in Tamil, Tanglish or English| U
+    L -->|Tamil, Tanglish or English| U
+    L -->|other languages| M[Sarvam Translate]
+    M -->|answer and screens| U
     L -->|on Listen| T[Bulbul v4 Flash<br/>text to speech]
     T -->|audio| U
 ```
@@ -135,6 +136,7 @@ flowchart TB
 | --- | --- | --- | --- |
 | **Vision** | `doc_ai.extract` | Turns a notice, bill or receipt into structured fields | No typing, and the discount and last date are picked up |
 | **Chat** | `sarvam-105b` | Answers questions from the household's records | They can ask in Tamil or Tanglish, not only English |
+| **Translate** | `mayura:v1` | Puts the screens and answers into the chosen Indian language | Grandparents and parents can use the same app |
 | **Speech to text** | `saaras:v4` | Turns a spoken question into text | Anyone who finds typing Tamil hard can speak instead |
 | **Text to speech** | `bulbul:v4-flash` | Reads an answer aloud | Elders and busy parents can listen |
 
@@ -176,12 +178,25 @@ Answer:   Sunrise Public School annual tuition fee ₹1,00,000. Bulk-a pay panna
 
 The word "potential" matters: nothing has been paid or proven yet.
 
+### Ten Indian languages
+
+Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia, plus English.
+
+- **Screens:** text is translated with Sarvam Translate (`mayura:v1`, everyday wording). Translations of the
+  app's screens are saved with the code, so visitors do not spend credit on them
+  ([translations.json](backend/app/translations.json)). New text is translated once and remembered.
+- **Questions:** type or speak in your language. The script of a typed question picks the reply language.
+- **Answers:** Sarvam 105B writes Tamil and Tanglish itself. For the other languages it answers in English and
+  Sarvam Translate translates it.
+- **Figures are protected:** a translation that changes any number is thrown away and the English is shown.
+  See [translate.py](backend/app/translate.py).
+
 ### Saaras v4 and Bulbul v4 Flash: voice in, voice out
 
 - The browser records up to 25 seconds. **Saaras v4** transcribes it with `language_code="unknown"`, so the person
   does not choose a language first.
 - The text appears in the message box to be checked before it is sent.
-- **Listen** sends the answer to **Bulbul v4 Flash**, using a Tamil or English voice to match the text.
+- **Listen** sends the answer to **Bulbul v4 Flash**, in the language of the answer.
 
 ### What we learned integrating Sarvam
 
@@ -189,6 +204,7 @@ The word "potential" matters: nothing has been paid or proven yet.
 | --- | --- |
 | With reasoning on, `sarvam-105b` can spend the whole token budget before answering | `reasoning_effort=None` and temperature 0.2 for short, factual answers |
 | Vision runs as a job that takes a little while | Poll with a time limit and show a "reading" state |
+| A translation can reformat or change a figure | Numbers are compared; on any difference the English stays |
 | A field can come back empty | A check-and-confirm step before anything is added |
 | A live demo must survive a failed call | Plain error messages, and saved readings for the bundled sample files |
 
@@ -221,10 +237,11 @@ flowchart LR
 ```text
 backend/app/         FastAPI app
   sarvam.py          every Sarvam call
+  translate.py       ten languages, saved translations, figure check
   calc.py            pay in full versus instalments
   limits.py          rate limits for AI calls
   seed.py, db.py     sample household and storage
-  features/          ask, documents, home, obligations, savings, extras
+  features/          ask, documents, home, languages, obligations, savings, extras
 backend/tests/       tests (Sarvam is replaced, so they use no credit)
 frontend/src/        React app; screens/ holds one file per screen
 components/          design system
@@ -240,7 +257,8 @@ Dockerfile, render.yaml
 - **Selvam cannot pay, cancel or change anything** outside the app.
 - **Files are not stored:** only a fingerprint (hash) and the fields read from the file. The same file is not added twice.
 - **Uploads are limited** to PNG, JPG or PDF up to 4 MB, and recordings to 2 MB.
-- **Rate limits** protect the public demo: 8 AI calls a minute per address and 500 a day.
+- **Rate limits** protect the public demo: 8 AI calls a minute per address and 500 a day, with a separate
+  cap on new translations.
 - **Visitors are separated:** each browser gets its own copy of the sample household.
 - **The API key stays on the server.** It is read from the environment and is not sent to the browser.
 
@@ -258,6 +276,7 @@ Interactive documentation is at `/docs` when the server is running.
 | `POST /api/decisions/compare` | Pay in full versus instalments |
 | `POST /api/ask` | Ask Selvam (Sarvam 105B) |
 | `POST /api/speech/transcribe`, `/api/speech/say` | Saaras v4 and Bulbul v4 Flash |
+| `POST /api/translate` | On-screen text in the chosen language (Sarvam Translate) |
 | `GET /api/tax`, `/family`, `/transactions`, `/goals` | Supporting screens |
 | `POST /api/reset`, `GET /api/health` | Reset your demo data; health check |
 
@@ -307,7 +326,7 @@ Planned next, not yet in this code:
 - Bank statement analysis, budgets and expenses by voice
 - Life goal planner and a PDF financial plan
 - Bill reminders by SMS, sign-in, an admin console and AI evaluations
-- More Indian languages
+- More of the Sarvam platform, such as dictation for adding expenses
 
 ## Credits
 

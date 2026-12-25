@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { api, type ScreenProps } from "../api";
+import { chosen } from "../i18n";
 import { ChatMessage, EvidenceCard, IconButton } from "../ds";
 import { Page } from "../ui";
 
@@ -25,7 +26,7 @@ export default function Ask({ lang }: ScreenProps) {
     add({ from: "user", text: question });
     setText(""); setError(""); setBusy(true);
     try {
-      const r = await api("/ask", { text: question });
+      const r = await api("/ask", { text: question, lang: chosen() });
       add({ from: "selvam", text: r.answer, evidence: r.evidence });
     } catch (e: any) { setError(e.message); }
     setBusy(false);
@@ -58,7 +59,7 @@ export default function Ask({ lang }: ScreenProps) {
 
   async function listen(t: string) {
     try {
-      const r = await api("/speech/say", { text: t.slice(0, 500) });
+      const r = await api("/speech/say", { text: t.slice(0, 500), lang: chosen() });
       await new Audio(`data:audio/wav;base64,${r.audio}`).play();
     } catch (e: any) { setError(e.message); }
   }
@@ -70,15 +71,17 @@ export default function Ask({ lang }: ScreenProps) {
       <div className="chat" aria-live="polite">
         <ChatMessage lang="en">Ask about your bills and savings in English, தமிழ் or Tanglish.</ChatMessage>
         {messages.map((m, i) => <div key={i} className="stack">
+          <div className="stack" translate="no">
           <ChatMessage from={m.from} lang={isTamil(m.text) ? "ta" : "en"}
             evidence={m.evidence?.map((e) => <EvidenceCard key={e.title} title={e.title} rows={e.rows} source={e.source} />)}>{m.text}</ChatMessage>
+          </div>
           {m.from === "selvam" && <div className="row"><button type="button" className="sv-link" onClick={() => listen(m.text)}>Listen</button></div>}
         </div>)}
         {busy && <p className="note" role="status">Selvam is working…</p>}
       </div>
       <div className="ask-bar">
         {error && <p className="note error" role="alert">{error}</p>}
-        <div className="row">{SUGGESTIONS.map((s) => <button key={s} type="button" className="sv-link" onClick={() => ask(s)}>{s}</button>)}</div>
+        <div className="row" translate="no">{SUGGESTIONS.map((s) => <button key={s} type="button" className="sv-link" onClick={() => ask(s)}>{s}</button>)}</div>
         <form onSubmit={submit}>
           <input aria-label="Message" value={text} maxLength={500} onChange={(e) => setText(e.target.value)}
             placeholder={recording ? "Listening… tap the square to stop" : "Ask in English, தமிழ் or Tanglish"} />

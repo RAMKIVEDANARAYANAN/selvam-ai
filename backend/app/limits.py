@@ -11,9 +11,32 @@ _recent = defaultdict(deque)
 _day = {"date": "", "count": 0}
 
 
+def address(request: Request) -> str:
+    return request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[-1].strip()
+
+
+_translated = defaultdict(deque)
+_translated_today = {"date": "", "count": 0}
+
+
+def translation(request: Request, wanted: int) -> int:
+    """How many new strings may be translated now. Past the limit, the screen stays in English."""
+    now = time.time()
+    recent = _translated[address(request)]
+    while recent and now - recent[0] > 60:
+        recent.popleft()
+    today = time.strftime("%Y-%m-%d")
+    if _translated_today["date"] != today:
+        _translated_today.update(date=today, count=0)
+    allowed = max(0, min(wanted, 120 - len(recent), 3000 - _translated_today["count"]))
+    recent.extend([now] * allowed)
+    _translated_today["count"] += allowed
+    return allowed
+
+
 def ai_call(request: Request):
     now = time.time()
-    ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[-1].strip()
+    ip = address(request)
     calls = _recent[ip]
     while calls and now - calls[0] > 60:
         calls.popleft()

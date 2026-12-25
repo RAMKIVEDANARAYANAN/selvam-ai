@@ -1,6 +1,7 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { api, type ScreenProps } from "./api";
-import { BottomNav, Button, LanguageSwitcher, SampleDataNotice, Sidebar } from "./ds";
+import { BottomNav, Button, SampleDataNotice, Sidebar } from "./ds";
+import { chosen, LANGUAGES, useTranslation } from "./i18n";
 import { Page } from "./ui";
 
 // Each file in screens/ is one screen, named by its file name.
@@ -16,7 +17,10 @@ const readHash = () => {
 
 export function App() {
   const [route, setRoute] = useState(readHash);
-  const [lang, setLang] = useState<"en" | "ta">("en");
+  const [language, setLanguage] = useState(chosen);
+  // Screens have their own English and Tamil wording. Other languages are translated from the English.
+  const lang: "en" | "ta" = language === "ta" ? "ta" : "en";
+  useTranslation(language);
   useEffect(() => {
     const onHash = () => { setRoute(readHash()); scrollTo(0, 0); };
     addEventListener("hashchange", onHash);
@@ -27,12 +31,14 @@ export function App() {
   const reset = async () => { await api("/reset", undefined, "POST"); go("home"); location.reload(); };
 
   return (
-    <div className="app" lang={lang}>
+    <div className="app" key={language} lang={language}>
       <div className="app-side"><Sidebar key={route.id} current={route.id} household="Sample family" user="Demo user" lang={lang} onNavigate={go} /></div>
       <main className="app-main">
         <div className="app-bar">
           <SampleDataNotice lang={lang} />
-          <LanguageSwitcher value={lang} onChange={setLang} />
+          <select className="language" translate="no" aria-label="Language" value={language} onChange={(e) => setLanguage(e.target.value)}>
+            {LANGUAGES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+          </select>
           <Button variant="quiet" onClick={reset}>Reset demo</Button>
         </div>
         <nav className="app-more" aria-label="More">

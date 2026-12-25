@@ -8,7 +8,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
-from .. import calc, config, db, limits, sarvam
+from .. import calc, config, db, limits, sarvam, translate
 
 router = APIRouter()
 log = logging.getLogger("selvam")
@@ -76,15 +76,36 @@ def reply_language(text: str) -> str:
     return "English only"
 
 
+# Scripts that tell which language was typed. Hindi and Marathi share one, so the chosen language decides.
+SCRIPTS = {"hi": "\u0900-\u097F", "bn": "\u0980-\u09FF", "pa": "\u0A00-\u0A7F", "gu": "\u0A80-\u0AFF",
+           "od": "\u0B00-\u0B7F", "ta": "\u0B80-\u0BFF", "te": "\u0C00-\u0C7F", "kn": "\u0C80-\u0CFF",
+           "ml": "\u0D00-\u0D7F"}
+
+
+def language_of(text: str, chosen: str) -> str:
+    """The script of the text wins; otherwise the language chosen on screen."""
+    for code, block in SCRIPTS.items():
+        if re.search(f"[{block}]", text):
+            return "mr" if code == "hi" and chosen == "mr" else code
+    return chosen if chosen in translate.LANGUAGES else "en"
+
+
 class Question(BaseModel):
     text: str = Field(min_length=1, max_length=500)
+    lang: str = Field("en", max_length=5)
 
 
 @router.post("/ask", dependencies=[Depends(limits.ai_call)])
 def ask(q: Question, request: Request):
     data, cards = records(request.state.sid)
+    lang = language_of(q.text, q.lang)
+    # Tamil and Tanglish are written by the model itself; other languages are translated from English.
+    direct = lang == "ta" or bool(TANGLISH.search(q.text))
+    wanted = reply_language(q.text) if direct or lang == "en" else "English only"
+    if lang == "ta" and not TANGLISH.search(q.text):
+        wanted = reply_language("\u0B85")
     try:
-        reply = sarvam.chat(SYSTEM, f"RECORDS:\n{json.dumps(data, ensure_ascii=False)}\n\nQUESTION: {q.text}\n\nREPLY IN: {reply_language(q.text)}")
+        reply = sarvam.chat(SYSTEM, f"RECORDS:\n{json.dumps(data, ensure_ascii=False)}\n\nQUESTION: {q.text}\n\nREPLY IN: {wanted}")
         if not reply:
             raise RuntimeError("Empty answer")
     except Exception:
@@ -92,7 +113,10 @@ def ask(q: Question, request: Request):
         raise HTTPException(502, "Selvam cannot answer just now. Please try again.")
     answer, _, cited = reply.partition("SOURCES:")
     ids = re.findall(r"[BS]\d+", cited)
-    return {"answer": re.sub(r"\s*\(?\b[BSR]\d+\b\)?(-\S+)?", "", answer).strip(),
+    answer = re.sub(r"\s*\(?\b[BSR]\d+\b\)?(-\S+)?", "", answer).strip()
+    if not direct and lang != "en":
+        answer = translate.one(answer, lang) or answer
+    return {"answer": answer,
             "evidence": [cards[i] for i in ids if i in cards][:2]}
 
 
@@ -111,7 +135,8 @@ def transcribe(file: UploadFile):
 
 @router.post("/speech/say", dependencies=[Depends(limits.ai_call)])
 def say(q: Question):
-    language = "ta-IN" if re.search(r"[\u0B80-\u0BFF]", q.text) else "en-IN"
+    lang = language_of(q.text, "en" if q.text.isascii() else q.lang)
+    language = translate.LANGUAGES[lang][1] if lang != "en" else "en-IN"
     try:
         return {"audio": base64.b64encode(sarvam.speak(q.text, language)).decode()}
     except Exception:

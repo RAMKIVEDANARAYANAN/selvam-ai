@@ -51,6 +51,12 @@ def chat(system: str, user: str) -> str:
     return (response.choices[0].message.content or "").strip()
 
 
+def translate(text: str, language: str) -> str:
+    return _client().text.translate(
+        input=text, source_language_code="en-IN", target_language_code=language, model="mayura:v1",
+        mode="modern-colloquial", numerals_format="international").translated_text.strip()
+
+
 def transcribe(data: bytes, mime: str) -> str:
     return _client().speech_to_text.transcribe(
         file=("question", data, mime), model="saaras:v4", language_code="unknown").transcript

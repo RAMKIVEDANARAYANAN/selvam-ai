@@ -27,3 +27,5 @@ h2 { margin: 0; font-size: 18px; }
   .app-more a { color: var(--green-deep); min-height: 32px; }
   .ask-bar { bottom: 140px; }
 }
+
+.language { font: inherit; min-height: 2.5rem; padding: 0 0.5rem; border: 1px solid var(--border, #ccc); border-radius: 0.5rem; background: var(--surface, #fff); color: inherit; }
