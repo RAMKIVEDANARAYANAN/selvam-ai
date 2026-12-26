@@ -86,6 +86,7 @@ export default function Transactions() {
         <TextField label="Search" icon="search" value={q} onChange={(e) => { setQ(e.target.value); setFound(undefined); }} />
         <div className="row"><button className="sv-link" type="submit">Search by meaning, in any language</button></div>
       </form>
+      {found?.length === 0 && <p className="note" role="status">Nothing matched that search.</p>}
       <div className="sv-card">{shown.map((t, i) => <TransactionRow key={i} {...t} />)}</div>
     </Page>
   );

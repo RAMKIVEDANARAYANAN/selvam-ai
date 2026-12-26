@@ -2,6 +2,8 @@
 
 **An AI-powered family financial life assistant for Indian households, built on [Sarvam AI](https://www.sarvam.ai/).**
 
+[![Tests](https://github.com/RAMKIVEDANARAYANAN/selvam-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/RAMKIVEDANARAYANAN/selvam-ai/actions/workflows/ci.yml)
+
 ## What is Selvam AI?
 
 *Selvam* (செல்வம்) means wealth. Selvam AI is a money assistant for the whole family: the parent who keeps track
@@ -80,6 +82,16 @@ made and have not been reviewed by a native speaker of every language.
 <td align="center" width="25%"><img src="docs/screenshots/lang-od.png" width="200" alt="Selvam home screen in Odia"><br><b>ଓଡ଼ିଆ</b><br>Odia</td>
 </tr>
 </table>
+
+## Where to look
+
+| Question | Short answer | See it |
+| --- | --- | --- |
+| **Does it work?** | A fee notice goes all the way to a verified saving, with no sign-up | [Live app](https://selvam-ai.onrender.com) · [two-minute steps](#try-it-in-two-minutes) · [flow test](backend/tests/test_flow.py) |
+| **How deep is Sarvam?** | Eight services, each doing a job the app depends on | [The eight services](#how-selvam-uses-the-sarvam-ai-ecosystem) · [sarvam.py](backend/app/sarvam.py) |
+| **Who is it for?** | Families who juggle fees and bills, and would rather ask in their own language | [The problem](#the-problem) · [eleven languages](#one-family-app-eleven-languages) |
+| **What is different?** | A saving counts only when a receipt proves it | [A resolution that needs proof](#a-resolution-that-needs-proof) · [documents.py](backend/app/features/documents.py) |
+| **What if something fails?** | Retries, a circuit breaker per service and answers from your own records | [When a Sarvam call fails](#when-a-sarvam-call-fails) · [tests](backend/tests/test_resilience.py) |
 
 ## Try it in two minutes
 
@@ -400,7 +412,8 @@ flowchart LR
 - **Plug-in features:** each module in `backend/app/features/` is loaded automatically, and each file in
   `frontend/src/screens/` is one screen.
 - **Money is stored as whole paise** and calculated in Python, never by the language model.
-- **Design system:** [DESIGN.md](DESIGN.md) and `components/` define the colours, type, wording and components.
+- **Design system:** [DESIGN.md](DESIGN.md), `components/` (the built component library) and [design/](design/) (notes for each component)
+  define the colours, type, wording and components.
 
 ```text
 backend/app/         FastAPI app
@@ -415,7 +428,8 @@ backend/app/         FastAPI app
   features/          ask, documents, home, languages, obligations, savings, spending, extras
 backend/tests/       tests (Sarvam is replaced, so they use no credit)
 frontend/src/        React app; screens/ holds one file per screen
-components/          design system
+components/          design system library used by the app
+design/              component notes and screen plans
 samples/             synthetic fee notice and receipts
 Dockerfile, render.yaml
 ```

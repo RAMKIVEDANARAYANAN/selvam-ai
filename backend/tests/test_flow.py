@@ -66,3 +66,16 @@ def test_questions_are_answered_from_records_when_the_model_is_down(client, monk
     r = client.post("/api/ask", json={"text": "What is due?"}).json()
     assert r["fallback"] is True
     assert "Electricity bill: ₹2,340" in r["answer"]
+
+
+def test_marking_an_unknown_bill_as_paid_is_refused(client):
+    assert client.post("/api/obligations/999999/mark-paid").status_code == 404
+
+
+def test_search_returns_nothing_when_no_entry_is_close(client, monkeypatch):
+    monkeypatch.setattr(sarvam, "embed", lambda texts: [[1.0, 0.0]] + [[0.5, 0.0]] * (len(texts) - 1))
+    from app.features import spending
+    spending._vectors.clear()
+    assert client.post("/api/transactions/search", json={"text": "cricket"}).json() == []
+    spending._vectors.clear()
+

@@ -1,11 +1,13 @@
 import { useRef, useState, type FormEvent } from "react";
-import { api, type ScreenProps } from "../api";
+import { api, useApi, type ScreenProps } from "../api";
 import { chosen } from "../i18n";
 import { ChatMessage, EvidenceCard, IconButton } from "../ds";
 import { Page } from "../ui";
 
 type Msg = { from: "user" | "selvam"; text: string; evidence?: { title: string; source: string; rows: [string, string][] }[]; spoken?: boolean };
-const SUGGESTIONS = ["இந்த வாரம் என்ன bills கட்டணும்?", "School fees bulk-aa pay panna evlo save aagum?", "What is due before 5 January?"];
+// The school fee question is offered only once a fee notice has been read; before that there is nothing to answer it from.
+const suggestions = (hasFee: boolean) => ["இந்த வாரம் என்ன bills கட்டணும்?",
+  hasFee ? "School fees bulk-aa pay panna evlo save aagum?" : "Electricity bill eppo kattanum?", "What is due before 5 January?"];
 const isTamil = (s: string) => /[\u0B80-\u0BFF]/.test(s);
 
 // Kept outside the component so the conversation survives moving between screens.
@@ -18,6 +20,8 @@ export default function Ask({ lang }: ScreenProps) {
   const [recording, setRecording] = useState(false);
   const [error, setError] = useState("");
   const recorder = useRef<MediaRecorder>();
+  const { data: home } = useApi<{ opportunities: { category: string }[] }>("/home");
+  const hasFee = !!home?.opportunities.some((o) => o.category === "School fees");
 
   const add = (m: Msg) => setMessages((history = [...history, m]));
 
@@ -81,7 +85,7 @@ export default function Ask({ lang }: ScreenProps) {
       </div>
       <div className="ask-bar">
         {error && <p className="note error" role="alert">{error}</p>}
-        <div className="row" translate="no">{SUGGESTIONS.map((s) => <button key={s} type="button" className="sv-link" onClick={() => ask(s)}>{s}</button>)}</div>
+        <div className="row" translate="no">{suggestions(hasFee).map((s) => <button key={s} type="button" className="sv-link" onClick={() => ask(s)}>{s}</button>)}</div>
         <form onSubmit={submit}>
           <input aria-label="Message" value={text} maxLength={500} onChange={(e) => setText(e.target.value)}
             placeholder={recording ? "Listening… tap the square to stop" : "Ask in English, தமிழ் or Tanglish"} />

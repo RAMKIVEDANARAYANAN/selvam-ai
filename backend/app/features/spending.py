@@ -11,6 +11,8 @@ from .. import config, db, limits, sarvam, transactions
 router = APIRouter()
 log = logging.getLogger("selvam")
 _vectors = {}  # text -> vector, so each transaction is embedded once
+# Seen with EmbeddingGemma 2: real matches scored 0.67 or more, unrelated words 0.65 or less.
+MIN_SCORE = 0.66
 
 
 def amount_in(text: str):
@@ -86,4 +88,4 @@ def search(query: Search, request: Request):
     _vectors.update(zip(new, vectors[1:]))
     scored = sorted(((sum(a * b for a, b in zip(vectors[0], _vectors[d])), i) for i, d in enumerate(docs)), reverse=True)
     best = scored[0][0]
-    return [rows[i] for score, i in scored[:4] if score >= best - 0.04]
+    return [rows[i] for score, i in scored[:4] if score >= max(best - 0.04, MIN_SCORE)]
