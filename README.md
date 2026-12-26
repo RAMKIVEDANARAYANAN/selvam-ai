@@ -7,6 +7,41 @@ save, and **whether the saving really happened**.
 
 `8 Sarvam products` · `10 Indian languages and English` · `Voice in, voice out` · `No sign-up`
 
+**[Open the live app](https://selvam-ai.onrender.com)** · **[Watch the demo video](https://www.youtube.com/watch?v=Y5I47cqNmbA)**
+
+The app runs on a free server: after a quiet spell, the first visit takes about a minute to wake it.
+
+![Home screen](docs/screenshots/day1-home.png)
+
+## What is Selvam AI?
+
+*Selvam* (செல்வம்) means wealth. Selvam AI is a money assistant for the whole family: the parent who keeps track
+of school fees, bills and savings, and the grandparent who would rather ask in their own language than read an
+English notice. It reads your papers, tells you what is due, finds where you can save, and shows proof when you have.
+
+### What you can do today
+
+| | Feature | What it means for your family |
+| --- | --- | --- |
+| 📄 | **Read bills and notices** | Upload a fee notice, bill or receipt; the amount, last date and discount are read for you |
+| 📅 | **Never lose a due date** | Bills to pay, a calendar and the money left after upcoming bills |
+| ⚖️ | **Pay now or in instalments?** | A clear comparison that counts the interest your money could earn |
+| ✅ | **Savings with proof** | Potential, approved, in progress and verified only when a receipt matches |
+| 💬 | **Ask Selvam** | Ask in Tamil, Tanglish or your language, by text or voice, and hear the answer |
+| 🎙️ | **Say an expense** | "Spent 250 on vegetables" is written down and sorted, after you confirm it |
+| 🔎 | **Search by meaning** | Find a payment by typing in any Indian language |
+| 🌐 | **Ten Indian languages** | Screens, answers and voice, plus English |
+| 🧾 | **Receipts for tax time** | Donation and payment receipts kept in one place |
+
+### Coming by 29 December
+
+- **Life goals:** plan a foreign trip, a home, education and retirement, and track progress towards each
+- **Statement analysis:** see where the money goes each month, and spot double or odd charges to dispute
+- **Budgets and investments:** monthly limits, and one view of mutual funds, deposits, NPS and shares
+- **A financial plan as a PDF**, bill reminders, and AI agents that show how they worked out an answer
+
+### Powered by Sarvam AI
+
 | Sarvam service | Model / API | What it does in Selvam | How it helps the family |
 | --- | --- | --- | --- |
 | **Vision** | `doc_ai.extract` | Turns a notice, bill or receipt into structured fields | No typing, and the discount and last date are picked up |
@@ -17,12 +52,6 @@ save, and **whether the saving really happened**.
 | **Token Factory** | `embeddinggemma-2` on `/v2/embeddings` | Searches transactions by meaning | Type காய்கறி and find the vegetables entry |
 | **Speech to text** | `saaras:v4` | Turns a spoken question into text | Anyone who finds typing Tamil hard can speak instead |
 | **Text to speech** | `bulbul:v4-flash` | Reads an answer aloud | Elders and busy parents can listen |
-
-**[Open the live app](https://selvam-ai.onrender.com)** · **[Watch the demo video](https://www.youtube.com/watch?v=Y5I47cqNmbA)**
-
-The app runs on a free server: after a quiet spell, the first visit takes about a minute to wake it.
-
-![Home screen](docs/screenshots/day1-home.png)
 
 ## Try it in two minutes
 
