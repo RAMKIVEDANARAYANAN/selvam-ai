@@ -1,9 +1,9 @@
-import { useApi, type ScreenProps } from "../api";
+import { api, useApi, type ScreenProps } from "../api";
 import { Button, MetricCard, ObligationCard, OpportunityCard, SpendingBars, TrendChart } from "../ds";
 import { Page, Status } from "../ui";
 
 export default function Home({ lang, go }: ScreenProps) {
-  const { data, error } = useApi("/home");
+  const { data, error, reload } = useApi("/home");
   const ta = lang === "ta";
   const open = data?.opportunities.find((o: any) => !o.per && o.state !== "verified") 
     ?? data?.opportunities.find((o: any) => o.state !== "verified") ?? data?.opportunities[0];
@@ -30,7 +30,8 @@ export default function Home({ lang, go }: ScreenProps) {
             <OpportunityCard category={open.category} title={open.title} why={open.why} source={open.source}
               current={open.current} alternative={open.alternative} saving={open.saving} state={open.state}
               evidence={open.evidence ?? undefined} savingNote={open.per ? "Each month" : "One time"}
-              onAnalyse={() => go("save")} onApprove={() => go("save")} />
+              onAnalyse={() => go("save")} onApprove={() => go("save")} onCompare={() => go("save")}
+              onDismiss={() => api(`/opportunities/${open.id}/dismiss`, undefined, "POST").then(reload)} />
           </section>}
         </div>
         <div className="g2">

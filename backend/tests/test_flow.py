@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, sarvam
+from app import config, resilience, sarvam
 
 FEE = {"doc_type": "fee_notice", "provider": "Sunrise Public School", "amount": 100000, "date": "2027-01-15",
        "discount_percent": 10, "late_fee": 500,
@@ -11,6 +11,7 @@ RECEIPT = {"doc_type": "payment_receipt", "provider": "Sunrise Public School", "
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
+    resilience.reset()
     monkeypatch.setattr(config, "DB_PATH", str(tmp_path / "test.db"))
     from app import db, main
     db.init()
@@ -50,3 +51,18 @@ def test_visitors_do_not_see_each_others_data(client, monkeypatch):
     upload(client, monkeypatch, FEE, "notice")
     client.cookies.clear()
     assert client.get("/api/documents").json() == []
+
+
+def test_dismissed_saving_is_not_shown(client):
+    oid = next(o["id"] for o in client.get("/api/home").json()["opportunities"] if o["state"] == "potential")
+    assert client.post(f"/api/opportunities/{oid}/dismiss").status_code == 200
+    assert oid not in [o["id"] for o in client.get("/api/home").json()["opportunities"]]
+
+
+def test_questions_are_answered_from_records_when_the_model_is_down(client, monkeypatch):
+    def down(*a):
+        raise TimeoutError()
+    monkeypatch.setattr(sarvam, "chat", down)
+    r = client.post("/api/ask", json={"text": "What is due?"}).json()
+    assert r["fallback"] is True
+    assert "Electricity bill: ₹2,340" in r["answer"]

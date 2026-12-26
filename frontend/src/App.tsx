@@ -31,7 +31,7 @@ export function App() {
   const reset = async () => { await api("/reset", undefined, "POST"); go("home"); location.reload(); };
 
   return (
-    <div className="app" key={language} lang={language}>
+    <div className={`app route-${route.id}`} key={language} lang={language}>
       <div className="app-side"><Sidebar key={route.id} current={route.id} household="Sample family" user="Demo user" lang={lang} onNavigate={go} /></div>
       <main className="app-main">
         <div className="app-bar">
@@ -42,7 +42,7 @@ export function App() {
           <Button variant="quiet" onClick={reset}>Reset demo</Button>
         </div>
         <nav className="app-more" aria-label="More">
-          {["documents", "family", "transactions", "goals"].map((id) => <a key={id} href={`#${id}`}>{id}</a>)}
+          {["documents", "family", "transactions", "goals", "reports", "settings"].map((id) => <a key={id} href={`#${id}`}>{id}</a>)}
         </nav>
         {Screen ? <Screen key={route.id} lang={lang} param={route.param} go={go} />
           : <Page title="Coming soon"><p className="note">This screen is not built yet.</p></Page>}

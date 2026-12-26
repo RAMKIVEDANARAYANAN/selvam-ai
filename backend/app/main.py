@@ -1,12 +1,16 @@
 import importlib
+import logging
 import pkgutil
+import time
 import uuid
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 
-from . import config, db, features, seed
+from . import config, db, features, logs, resilience, seed
 
+logs.setup()
+log = logging.getLogger("selvam")
 app = FastAPI(title="Selvam AI")
 db.init()
 
@@ -32,9 +36,23 @@ async def session(request: Request, call_next):
     return response
 
 
+@app.middleware("http")
+async def access_log(request: Request, call_next):
+    rid = logs.new_request_id()
+    start = time.perf_counter()
+    response = await call_next(request)
+    if request.url.path.startswith("/api/") and request.url.path != "/api/health":
+        log.info("request", extra={"data": {"method": request.method, "path": request.url.path,
+                                            "status": response.status_code,
+                                            "ms": round((time.perf_counter() - start) * 1000)}})
+    response.headers["x-request-id"] = rid
+    return response
+
+
 @app.get("/api/health")
 def health():
-    return {"ok": True, "sarvam_key": bool(config.SARVAM_API_KEY)}
+    return {"ok": True, "sarvam_key": bool(config.SARVAM_API_KEY),
+            "services": {name: b.state for name, b in resilience.breakers.items()}}
 
 
 @app.get("/{path:path}")

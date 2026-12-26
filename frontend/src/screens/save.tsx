@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, useApi, type ScreenProps } from "../api";
 import { ActionTimeline, ApprovalPanel, Button, MetricCard, OpportunityCard, Tabs } from "../ds";
 import { fmtDate, inr, Page, Status } from "../ui";
@@ -28,7 +28,8 @@ export default function Save({ lang, go }: ScreenProps) {
             current={o.current} alternative={o.alternative} saving={o.saving} state={o.state} evidence={o.evidence ?? undefined}
             savingNote={o.per ? "Each month" : "One time"}
             onApprove={() => setOpen(o.id)} onAnalyse={() => (o.instalments ? go(`decisions/${o.id}`) : setOpen(o.id))}
-            onCompare={() => setOpen(o.id)} />)}
+            onCompare={() => setOpen(o.id)}
+            onDismiss={() => api(`/opportunities/${o.id}/dismiss`, undefined, "POST").then(home.reload)} />)}
           {!shown.length && <p className="note">Nothing here yet.</p>}
         </div>
       </>}
@@ -39,6 +40,10 @@ export default function Save({ lang, go }: ScreenProps) {
 function Action({ id, go, onChange }: { id: number; go: (to: string) => void; onChange: () => void }) {
   const { data, error, reload } = useApi(`/opportunities/${id}`);
   const [problem, setProblem] = useState("");
+  const top = useRef<HTMLDivElement>(null);
+  const loaded = !!data;
+  // The panel opens above the list, so bring it into view.
+  useEffect(() => { top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [loaded]);
   if (!data) return <Status error={error} data={data} />;
   const o = data.opportunity;
   const act = (step: string) =>
@@ -46,7 +51,7 @@ function Action({ id, go, onChange }: { id: number; go: (to: string) => void; on
   const rows: [string, string][] = [["You pay now", inr(o.current)], ["You could pay", inr(o.alternative)]];
   if (o.pay_on) rows.push(["Pay by", fmtDate(o.pay_on)]);
   return (
-    <div className="g2">
+    <div className="g2" ref={top}>
       {o.state === "potential" ? <ApprovalPanel title={o.title} amount={o.alternative} rows={rows} approveLabel="Approve plan"
         will="Selvam records your choice and tracks it until there is proof."
         wont="Pay, cancel or change anything. You do that in your bank or provider app."

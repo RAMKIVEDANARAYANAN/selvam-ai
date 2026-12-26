@@ -8,7 +8,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
-from .. import calc, config, db, limits, sarvam, translate
+from .. import calc, config, db, fallback, limits, sarvam, translate
 
 router = APIRouter()
 log = logging.getLogger("selvam")
@@ -29,7 +29,7 @@ End with a last line: SOURCES: followed by the ids you used, for example SOURCES
 def records(sid):
     with db.connect() as con:
         bills = db.rows(con, "SELECT * FROM obligations WHERE sid = ? ORDER BY due", sid)
-        savings = db.rows(con, "SELECT * FROM opportunities WHERE sid = ?", sid)
+        savings = db.rows(con, "SELECT * FROM opportunities WHERE sid = ? AND state != 'dismissed'", sid)
         receipts = db.rows(con, "SELECT * FROM receipts WHERE sid = ?", sid)
     out = {"today": config.DEMO_TODAY, "bills": [], "savings": [], "receipts": []}
     cards = {}
@@ -126,7 +126,7 @@ def ask(q: Question, request: Request):
             raise RuntimeError("Empty answer")
     except Exception:
         log.exception("Ask failed")
-        raise HTTPException(502, "Selvam cannot answer just now. Please try again.")
+        return {"answer": fallback.answer(q.text, data), "evidence": [], "fallback": True}
     answer, _, cited = reply.partition("SOURCES:")
     ids = re.findall(r"[BS]\d+", cited)
     answer = re.sub(r"\s*\(?\b[BSR]\d+\b\)?(-\S+)?", "", answer).strip()
@@ -143,7 +143,7 @@ def transcribe(file: UploadFile):
         raise HTTPException(413, "The recording is too long.")
     try:
         mime = (file.content_type or "audio/webm").split(";")[0]
-        return {"text": sarvam.transcribe(data, mime)}
+        return {"text": sarvam.transcribe(data, mime, file.filename or "question.webm")}
     except Exception:
         log.exception("Transcription failed")
         raise HTTPException(502, "Selvam could not hear that. Please type your question.")

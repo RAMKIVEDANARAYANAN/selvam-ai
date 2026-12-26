@@ -20,7 +20,7 @@ def home(request: Request):
     sid = request.state.sid
     with db.connect() as con:
         obligations = db.rows(con, "SELECT * FROM obligations WHERE sid = ? ORDER BY due", sid)
-        opportunities = db.rows(con, "SELECT * FROM opportunities WHERE sid = ? ORDER BY saving DESC", sid)
+        opportunities = db.rows(con, "SELECT * FROM opportunities WHERE sid = ? AND state != 'dismissed' ORDER BY saving DESC", sid)
     horizon = (date.fromisoformat(config.DEMO_TODAY) + timedelta(days=30)).isoformat()
     due = sum(o["amount"] for o in obligations if o["status"] != "verified" and o["due"] <= horizon)
     # Monthly and one-time savings are never added together, nor are different states.

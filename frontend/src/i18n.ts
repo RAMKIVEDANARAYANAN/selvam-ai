@@ -64,9 +64,24 @@ export function useTranslation(lang: string) {
     if (lang === "en") return;
     let timer = 0, stopped = false;
     const asked = new Set<string>();
+    const waiting: string[] = [];
+    let sending = false;
     const root = document.getElementById("root")!;
 
-    async function run() {
+    // One request at a time, so translating never crowds out the screen's own data.
+    async function send() {
+      if (sending) return;
+      sending = true;
+      while (waiting.length && !stopped) {
+        const reply = await api<{ texts: Record<string, string> }>("/translate", { lang, texts: waiting.splice(0, 20) })
+          .catch(() => null);
+        Object.entries(reply?.texts ?? {}).forEach(([source, t]) => cache.set(`${lang}|${source}`, t));
+        schedule();
+      }
+      sending = false;
+    }
+
+    function run() {
       const jobs = collect(root);
       const apply = () => jobs.forEach((j) => {
         const t = cache.get(`${lang}|${j.source}`);
@@ -75,12 +90,8 @@ export function useTranslation(lang: string) {
       apply();
       const missing = [...new Set(jobs.map((j) => j.source))].filter((s) => !cache.has(`${lang}|${s}`) && !asked.has(s));
       missing.forEach((s) => asked.add(s));
-      for (let i = 0; i < missing.length && !stopped; i += 40) {
-        const reply = await api<{ texts: Record<string, string> }>("/translate", { lang, texts: missing.slice(i, i + 40) })
-          .catch(() => null);
-        Object.entries(reply?.texts ?? {}).forEach(([source, t]) => cache.set(`${lang}|${source}`, t));
-        schedule();
-      }
+      waiting.push(...missing);
+      send();
     }
     const schedule = () => { clearTimeout(timer); timer = window.setTimeout(run, 60); };
     const observer = new MutationObserver(schedule);

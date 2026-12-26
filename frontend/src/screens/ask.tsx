@@ -45,7 +45,7 @@ export default function Ask({ lang }: ScreenProps) {
         stream.getTracks().forEach((t) => t.stop());
         setRecording(false); setBusy(true);
         const form = new FormData();
-        form.append("file", new Blob(chunks, { type: r.mimeType }), "question");
+        form.append("file", new Blob(chunks, { type: r.mimeType }), r.mimeType.includes("mp4") ? "question.mp4" : "question.webm");
         try { setText((await api("/speech/transcribe", form)).text); }
         catch (e: any) { setError(e.message); }
         setBusy(false);

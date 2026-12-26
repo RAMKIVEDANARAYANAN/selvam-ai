@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api, useApi, type ScreenProps } from "../api";
 import { Button, CalendarMonth, DocumentCard, ObligationCard, Tabs } from "../ds";
-import { fmtDate, Page, Status } from "../ui";
+import { fmtDate, inr, Page, Status } from "../ui";
 
 export default function Obligations({ lang, param, go }: ScreenProps) {
   return param ? <Detail id={param} lang={lang} go={go} /> : <List lang={lang} go={go} />;
@@ -29,7 +29,7 @@ function List({ lang, go }: Omit<ScreenProps, "param">) {
             onSelect={(d) => { const o = all.find((x) => x.due === d); if (o) go(`obligations/${o.id}`); }} />
         </> : <div className="g2">
           {(tab === "due" ? due : paid).map((o) =>
-            <ObligationCard key={o.id} {...o} today={data.today} lang={lang} source={o.source} onOpen={() => go(`obligations/${o.id}`)} />)}
+            <ObligationCard key={o.id} {...o} today={data.today} lang={lang} source={o.source} onOpen={() => go(`obligations/${o.id}`)} onPrepare={() => go(`obligations/${o.id}`)} />)}
         </div>}
       </>}
     </Page>
@@ -40,12 +40,18 @@ function Detail({ id, lang, go }: { id: string } & Omit<ScreenProps, "param">) {
   const { data, error, reload } = useApi(`/obligations/${id}`);
   const home = useApi("/home");
   const o = data?.obligation;
+  const [preparing, setPreparing] = useState(false);
   return (
     <Page title={o?.title ?? "Bill"}>
       <div className="row"><Button variant="quiet" onClick={() => go("obligations")}>All bills</Button></div>
       <Status error={error} data={data} />
       {o && home.data && <>
-        <ObligationCard {...o} today={home.data.today} lang={lang} source={o.source} />
+        <ObligationCard {...o} today={home.data.today} lang={lang} source={o.source}
+          onOpen={() => go("documents")} onPrepare={() => setPreparing(true)} />
+        {preparing && o.status === "unpaid" && <section className="sv-card stack">
+          <h2>Payment details</h2>
+          <p className="note">Pay {inr(o.amount)} to {o.provider} by {fmtDate(o.due)} in your own bank or UPI app. Selvam does not move money.</p>
+        </section>}
         {data.document && <DocumentCard name={data.document.name} kind={data.document.kind.replace("_", " ")} uploaded={fmtDate(data.document.uploaded)} status="verified" />}
         {o.status === "unpaid" && <div className="row">
           <Button variant="secondary" onClick={() => api(`/obligations/${id}/mark-paid`, undefined, "POST").then(reload)}>I have paid this</Button>

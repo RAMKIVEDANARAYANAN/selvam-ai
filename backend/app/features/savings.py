@@ -64,3 +64,8 @@ def approve(oid: int, request: Request):
 def start(oid: int, request: Request):
     return move(request, oid, "approved", "progress", "You started the payment",
                 "Waiting for the receipt. Nothing is counted as saved.")
+
+
+@router.post("/opportunities/{oid}/dismiss")
+def dismiss(oid: int, request: Request):
+    return move(request, oid, "potential", "dismissed", "You dismissed this", "It is no longer counted.")

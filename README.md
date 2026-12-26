@@ -53,7 +53,7 @@ act, prove it.**
 | The AI does the arithmetic | Python does the money maths; the model only explains it |
 
 **Contents:** [Problem](#the-problem) · [What Selvam does](#what-selvam-does) · [Sarvam AI ecosystem](#how-selvam-uses-the-sarvam-ai-ecosystem) ·
-[Languages](#ten-indian-languages) · [Architecture](#architecture) · [Trust and safety](#trust-and-safety) · [API](#api) ·
+[Languages](#ten-indian-languages) · [Architecture](#architecture) · [Reliability](#when-a-sarvam-call-fails) · [Trust and safety](#trust-and-safety) · [API](#api) ·
 [Run it](#run-locally) · [Deploy](#deploy-to-render) · [What is simulated](#what-is-simulated) · [Roadmap](#roadmap)
 
 ## The problem
@@ -240,7 +240,7 @@ Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam, Punjabi an
 | Vision runs as a job that takes a little while | Poll with a time limit and show a "reading" state |
 | A translation can reformat or change a figure | Numbers are compared; on any difference the English stays |
 | A field can come back empty | A check-and-confirm step before anything is added |
-| A live demo must survive a failed call | Plain error messages, and saved readings for the bundled sample files |
+| A live demo must survive a failed call | Retries, a circuit breaker for each service, and answers built from the records |
 
 ## Architecture
 
@@ -275,6 +275,8 @@ backend/app/         FastAPI app
   translate.py       ten languages, saved translations, figure check
   calc.py            pay in full versus instalments
   limits.py          rate limits for AI calls
+  resilience.py      timeouts, retries, circuit breakers
+  fallback.py, logs.py  answers without the model; masked logs
   seed.py, db.py     sample household and storage
   features/          ask, documents, home, languages, obligations, savings, spending, extras
 backend/tests/       tests (Sarvam is replaced, so they use no credit)
@@ -283,6 +285,21 @@ components/          design system
 samples/             synthetic fee notice and receipts
 Dockerfile, render.yaml
 ```
+
+## When a Sarvam call fails
+
+Every Sarvam call goes through one place, [resilience.py](backend/app/resilience.py).
+
+| What happens | What Selvam does |
+| --- | --- |
+| Timeout or temporary error, such as HTTP 429 or 503 | Tries again after a short, growing wait |
+| Three failures in a row for one service | Stops calling that service for 30 seconds, then tries once |
+| The chat model is unavailable | Answers from your records, in English or Tamil, and says so |
+| A bundled sample file cannot be read | Uses a saved reading of that sample, and says so |
+| Prism or Translate fails | The question goes through; the text stays in English |
+
+`/api/health` shows the state of each service. Logs are structured, carry a request id, and mask keys, PAN,
+email and phone numbers ([logs.py](backend/app/logs.py)).
 
 ## Trust and safety
 
@@ -307,7 +324,7 @@ Interactive documentation is at `/docs` when the server is running.
 | `GET`, `POST /api/documents` | List uploads; upload and read a document (Vision) |
 | `POST /api/documents/{id}/confirm` | Turn checked fields into a bill, saving or proof |
 | `GET /api/obligations/{id}`, `POST .../mark-paid` | A bill; record that you paid it, pending proof |
-| `GET /api/opportunities/{id}`, `POST .../approve`, `.../start` | A saving and its steps |
+| `GET /api/opportunities/{id}`, `POST .../approve`, `.../start`, `.../dismiss` | A saving and its steps |
 | `POST /api/decisions/compare` | Pay in full versus instalments |
 | `POST /api/ask` | Ask Selvam (Sarvam 105B) |
 | `POST /api/speech/transcribe`, `/api/speech/say` | Saaras v4 and Bulbul v4 Flash |
