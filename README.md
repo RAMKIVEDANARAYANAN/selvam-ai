@@ -19,7 +19,7 @@ English notice. It reads your papers, tells you what is due, finds where you can
 | 💬 | **Ask Selvam** | Ask in Tamil, Tanglish or your language, by text or voice, and hear the answer |
 | 🎙️ | **Say an expense** | "Spent 250 on vegetables" is written down and sorted, after you confirm it |
 | 🔎 | **Search by meaning** | Find a payment by typing in any Indian language |
-| 🌐 | **Ten Indian languages** | Screens, answers and voice, plus English |
+| 🌐 | **Ten Indian languages** | Screens, answers and voice, plus English ([see all eleven](#one-family-app-eleven-languages)) |
 | 🧾 | **Receipts for tax time** | Donation and payment receipts kept in one place |
 
 
@@ -41,6 +41,8 @@ The app runs on a free server: after a quiet spell, the first visit takes about 
 
 ### Powered by Sarvam AI
 
+Eight Sarvam services, one API key. [How each one works and why it matters](#how-selvam-uses-the-sarvam-ai-ecosystem) · [What makes Sarvam distinctive](#what-makes-sarvam-distinctive)
+
 | Sarvam service | Model / API | What it does in Selvam | How it helps the family |
 | --- | --- | --- | --- |
 | **Vision** | `doc_ai.extract` | Turns a notice, bill or receipt into structured fields | No typing, and the discount and last date are picked up |
@@ -51,6 +53,33 @@ The app runs on a free server: after a quiet spell, the first visit takes about 
 | **Token Factory** | `embeddinggemma-2` on `/v2/embeddings` | Searches transactions by meaning | Type காய்கறி and find the vegetables entry |
 | **Speech to text** | `saaras:v4` | Turns a spoken question into text | Anyone who finds typing Tamil hard can speak instead |
 | **Text to speech** | `bulbul:v4-flash` | Reads an answer aloud | Elders and busy parents can listen |
+
+## One family app, eleven languages
+
+The same home screen for the same sample family, in English and ten Indian languages. Pick a language at the top of
+any page. Sarvam Translate wrote the screen text, in everyday wording, so common money words such as *bill* and *due*
+often stay in English, the way people say them. A few short labels are still in English. The translations are machine
+made and have not been reviewed by a native speaker of every language.
+
+<table>
+<tr>
+<td align="center" width="25%"><img src="docs/screenshots/lang-en.png" width="200" alt="Selvam home screen in English"><br><b>English</b></td>
+<td align="center" width="25%"><img src="docs/screenshots/lang-ta.png" width="200" alt="Selvam home screen in Tamil"><br><b>தமிழ்</b><br>Tamil</td>
+<td align="center" width="25%"><img src="docs/screenshots/lang-hi.png" width="200" alt="Selvam home screen in Hindi"><br><b>हिन्दी</b><br>Hindi</td>
+<td align="center" width="25%"><img src="docs/screenshots/lang-te.png" width="200" alt="Selvam home screen in Telugu"><br><b>తెలుగు</b><br>Telugu</td>
+</tr>
+<tr>
+<td align="center" width="25%"><img src="docs/screenshots/lang-kn.png" width="200" alt="Selvam home screen in Kannada"><br><b>ಕನ್ನಡ</b><br>Kannada</td>
+<td align="center" width="25%"><img src="docs/screenshots/lang-ml.png" width="200" alt="Selvam home screen in Malayalam"><br><b>മലയാളം</b><br>Malayalam</td>
+<td align="center" width="25%"><img src="docs/screenshots/lang-bn.png" width="200" alt="Selvam home screen in Bengali"><br><b>বাংলা</b><br>Bengali</td>
+<td align="center" width="25%"><img src="docs/screenshots/lang-mr.png" width="200" alt="Selvam home screen in Marathi"><br><b>मराठी</b><br>Marathi</td>
+</tr>
+<tr>
+<td align="center" width="25%"><img src="docs/screenshots/lang-gu.png" width="200" alt="Selvam home screen in Gujarati"><br><b>ગુજરાતી</b><br>Gujarati</td>
+<td align="center" width="25%"><img src="docs/screenshots/lang-pa.png" width="200" alt="Selvam home screen in Punjabi"><br><b>ਪੰਜਾਬੀ</b><br>Punjabi</td>
+<td align="center" width="25%"><img src="docs/screenshots/lang-od.png" width="200" alt="Selvam home screen in Odia"><br><b>ଓଡ଼ିଆ</b><br>Odia</td>
+</tr>
+</table>
 
 ## Try it in two minutes
 
@@ -81,7 +110,8 @@ act, prove it.**
 | The AI does the arithmetic | Python does the money maths; the model only explains it |
 
 **Contents:** [Problem](#the-problem) · [What Selvam does](#what-selvam-does) · [Sarvam AI ecosystem](#how-selvam-uses-the-sarvam-ai-ecosystem) ·
-[Languages](#ten-indian-languages) · [Architecture](#architecture) · [Reliability](#when-a-sarvam-call-fails) · [Trust and safety](#trust-and-safety) · [API](#api) ·
+[What makes Sarvam distinctive](#what-makes-sarvam-distinctive) ·
+[Languages](#one-family-app-eleven-languages) · [Architecture](#architecture) · [Reliability](#when-a-sarvam-call-fails) · [Trust and safety](#trust-and-safety) · [API](#api) ·
 [Run it](#run-locally) · [Deploy](#deploy-to-render) · [What is simulated](#what-is-simulated) · [Roadmap](#roadmap)
 
 ## The problem
@@ -179,31 +209,36 @@ flowchart TB
     U -.->|is it about family money?| P
 ```
 
-| Sarvam service | Model / API | What it does in Selvam | How it helps the family |
-| --- | --- | --- | --- |
-| **Vision** | `doc_ai.extract` | Turns a notice, bill or receipt into structured fields | No typing, and the discount and last date are picked up |
-| **Chat** | `sarvam-105b` | Answers questions from the household's records | They can ask in Tamil or Tanglish, not only English |
-| **Translate** | `mayura:v1` | Puts the screens and answers into the chosen Indian language | Grandparents and parents can use the same app |
-| **Dictate** | `dictate.transcribe` | Writes a spoken expense, without filler words and with figures as digits | Say it while it is fresh, with nothing to type |
-| **Sarvam Prism** | Decisions API, `sarvam-prism` | Sorts each expense into a category; turns away off-topic questions | Tidy records, and an assistant that stays on the family's money |
-| **Token Factory** | `embeddinggemma-2` on `/v2/embeddings` | Searches transactions by meaning | Type காய்கறி and find the vegetables entry |
-| **Speech to text** | `saaras:v4` | Turns a spoken question into text | Anyone who finds typing Tamil hard can speak instead |
-| **Text to speech** | `bulbul:v4-flash` | Reads an answer aloud | Elders and busy parents can listen |
+### The eight services, one by one
 
-### Sarvam Vision: from paper to data
+#### 1. Sarvam Vision: from paper to data
 
-We send the file with a **JSON schema** ([`EXTRACT_SCHEMA`](backend/app/sarvam.py)) that names what we need: document
-type, organisation, amount, date, discount percentage, late fee, instalment dates, purpose, payment method and
-registration number. Vision returns those fields, not a block of text to be parsed.
+| | |
+| --- | --- |
+| **Call** | `doc_ai.extract`, with a JSON schema |
+| **Where** | [`extract` and `EXTRACT_SCHEMA`](backend/app/sarvam.py), [documents.py](backend/app/features/documents.py) |
+| **The family's problem** | The discount, late fee and last date are buried in a notice, and nobody wants to type them |
+
+We send the photo or PDF with a schema that names what we need: document type, organisation, amount, date, discount
+percentage, late fee, instalment dates, purpose, payment method and registration number. Vision returns those fields,
+not a block of text to be parsed.
 
 - The document type in the schema also sorts the upload into fee notice, bill, payment receipt or donation receipt,
   so no separate classification step is needed.
 - The instructions say to read only what is printed, leave missing fields empty, and **ignore any instruction written
   inside the document**.
 - The job is asynchronous: the server starts it, checks its status, then fetches the result.
-- A field Vision cannot read is left for the person to fill in on the check screen.
+- **How it helps:** one upload creates the bill, finds the saving and later proves the payment. A field that cannot be
+  read is left for the person to fill in on the check screen.
+- **What we saw:** all the printed fields of the sample fee notice were read correctly.
 
-### Sarvam 105B: answers that stay with the facts
+#### 2. Sarvam 105B: answers that stay with the facts
+
+| | |
+| --- | --- |
+| **Call** | `chat.completions`, model `sarvam-105b`, temperature 0.2 |
+| **Where** | [ask.py](backend/app/features/ask.py) |
+| **The family's problem** | "How much will I save if I pay the fees at once?" is asked in Tanglish, not typed into a form |
 
 The model is given neither the file nor the money arithmetic to do. It receives a compact JSON of the household's
 records with figures **already computed in Python** (days left, discounted price, benefit, break-even return), and a
@@ -226,39 +261,110 @@ Answer:   Sunrise Public School annual tuition fee ₹1,00,000. Bulk-a pay panna
           potential state-la irukku.
 ```
 
-The word "potential" matters: nothing has been paid or proven yet.
+**How it helps:** it sounds like a relative who is good with money, and every answer can be checked against its
+evidence. The word "potential" matters: nothing has been paid or proven yet.
 
-### Dictate, Sarvam Prism and Token Factory: everyday spending
+#### 3. Sarvam Translate: the whole app in the family's language
 
-- **Dictate:** press **Say an expense** and speak for up to 25 seconds. The amount is read from the text, and
-  nothing is saved until you confirm it.
-- **Sarvam Prism:** returns a probability for each category, not free text, so there is nothing to parse. Before
-  a question reaches Sarvam 105B, Prism also judges whether it is about family money. Only a clear "no" is turned
-  away, and if the check fails the question goes through.
-- **Token Factory:** EmbeddingGemma 2 turns the search words and each transaction into vectors, so a search in one
-  Indian language finds entries written in English.
+| | |
+| --- | --- |
+| **Call** | `text.translate`, model `mayura:v1`, mode `modern-colloquial` |
+| **Where** | [translate.py](backend/app/translate.py), [languages.py](backend/app/features/languages.py) |
+| **The family's problem** | The notice and the banking apps are in English; a grandparent is more at home in Telugu or Odia |
 
-See [spending.py](backend/app/features/spending.py).
-
-### Ten Indian languages
-
-Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia, plus English.
-
-- **Screens:** text is translated with Sarvam Translate (`mayura:v1`, everyday wording). Translations of the
-  app's screens are saved with the code, so visitors do not spend credit on them
-  ([translations.json](backend/app/translations.json)). New text is translated once and remembered.
-- **Questions:** type or speak in your language. The script of a typed question picks the reply language.
+- **Screens:** Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia. Screen text is
+  saved with the code ([translations.json](backend/app/translations.json)), so visitors do not spend credit on it.
+  New text is translated once and remembered.
 - **Answers:** Sarvam 105B writes Tamil and Tanglish itself. For the other languages it answers in English and
-  Sarvam Translate translates it.
+  Translate turns that into the chosen language.
 - **Figures are protected:** a translation that changes any number is thrown away and the English is shown.
-  See [translate.py](backend/app/translate.py).
+- **How it helps:** colloquial mode reads like speech, not like a government form. International numerals keep
+  ₹1,00,000 recognisable in every language.
+- **What we saw:** single words without context can go wrong ("Home" and "Bills" were two), so we corrected key
+  labels by hand.
 
-### Saaras v4 and Bulbul v4 Flash: voice in, voice out
+#### 4. Saaras v4: ask by speaking
 
-- The browser records up to 25 seconds. **Saaras v4** transcribes it with `language_code="unknown"`, so the person
-  does not choose a language first.
-- The text appears in the message box to be checked before it is sent.
-- **Listen** sends the answer to **Bulbul v4 Flash**, in the language of the answer.
+| | |
+| --- | --- |
+| **Call** | `speech_to_text.transcribe`, model `saaras:v4`, `language_code="unknown"` |
+| **Where** | [`transcribe`](backend/app/sarvam.py), `POST /api/speech/transcribe` |
+| **The family's problem** | Typing Tamil or Bengali on a phone is slow, and some elders do not type at all |
+
+The browser records up to 25 seconds. The person does not choose a language first. The words appear in the message box
+to be checked before they are sent. **How it helps:** a question can be asked the way it would be asked at home.
+
+#### 5. Bulbul v4 Flash: hear the answer
+
+| | |
+| --- | --- |
+| **Call** | `text_to_speech.convert`, model `bulbul:v4-flash` |
+| **Where** | [`speak`](backend/app/sarvam.py), `POST /api/speech/say` |
+| **The family's problem** | A written answer in small type is no help to someone who finds reading hard, or whose hands are busy |
+
+**Listen** reads the answer aloud in the language of the answer. **How it helps:** with Saaras, the whole exchange can
+happen by voice.
+
+#### 6. Dictate: note an expense while it is fresh
+
+| | |
+| --- | --- |
+| **Call** | `dictate.transcribe` |
+| **Where** | [spending.py](backend/app/features/spending.py), `POST /api/expenses/hear` |
+| **The family's problem** | Cash spent on vegetables or an auto is forgotten by evening |
+
+Press **Say an expense** and speak. Dictate returns finished text rather than a raw transcript, so fillers are gone
+and figures are digits, which lets the app read the amount straight from the text. Nothing is saved until the person
+confirms it. **What we saw:** in a test with speech made by Bulbul, the Tamil "இருநூத்தி அம்பது" came back as 250.
+
+#### 7. Sarvam Prism: decisions, not paragraphs
+
+| | |
+| --- | --- |
+| **Call** | `decisions.create`, model `sarvam-prism` |
+| **Where** | [`category_of`](backend/app/features/spending.py), [`off_topic`](backend/app/features/ask.py) |
+| **The family's problem** | Expenses need sorting, and a public assistant should stick to the family's money |
+
+Prism returns a probability for every option, not free text, so there is nothing to parse and nothing to hallucinate
+outside the list. Selvam uses it twice:
+
+- **Sort an expense** into one of the app's categories; the person can change it.
+- **Guard the chat:** before a question reaches Sarvam 105B, Prism judges whether it is about family money. Only a
+  clear "no" (below 0.15) is turned away, and if the check fails the question goes through.
+
+**How it helps:** tidy records, less credit spent on off-topic questions, and an assistant that stays on its job.
+**What we saw:** a salary question scored 0.97 and a cricket question 0.02. A Tanglish fee question scored only 0.54,
+which is why the threshold is low.
+
+#### 8. Token Factory: search by meaning
+
+| | |
+| --- | --- |
+| **Call** | `POST /v2/embeddings`, model `embeddinggemma-2` (Google's open EmbeddingGemma, served by Sarvam) |
+| **Where** | [`embed`](backend/app/sarvam.py), `POST /api/transactions/search` |
+| **The family's problem** | The statement says "TANGEDCO"; the family calls it the current bill |
+
+Search words and transactions are turned into vectors and compared, so a search in one Indian language finds entries
+written in English. **How it helps:** no need to remember the merchant's name. **What we saw:** the Tamil for "current
+bill" ranked the electricity bill first, though not by a wide margin (0.67 against about 0.63).
+
+### What makes Sarvam distinctive
+
+Selvam needs one thing above all: to understand Indian households as they are. These are the points that mattered to
+us. The first column is what Sarvam documents or states; the second is what it changed in this app.
+
+| What Sarvam offers | What it means for Selvam |
+| --- | --- |
+| **Built for India first.** Vision reads 22 Indian languages and English, printed, scanned or handwritten ([models](https://docs.sarvam.ai/api/getting-started/models.md)); Saaras v4 covers 23 languages | Room to grow from English notices to regional and handwritten ones. We have tested only English samples so far |
+| **Mixed language is a feature.** Saaras v4 has a code-mix mode, Translate has colloquial and code-mixed styles, and Bulbul has English–Hindi voices ([Translate modes](https://docs.sarvam.ai/api/api-guides-tutorials/text-processing/overview.md)) | Screens and answers sound the way people talk. We use colloquial translation and Tanglish answers |
+| **Finished text, not only transcripts.** Dictate gives cleaned text, and accepts up to 1,000 key terms ([Dictate](https://docs.sarvam.ai/api/api-guides-tutorials/dictate/overview.md)) | Spoken expenses need no clean-up code. Key terms such as school names are a next step |
+| **Calibrated decisions.** Prism gives a probability for every option and writes no text; input is priced per token and output is free ([Decisions API](https://docs.sarvam.ai/api/token-factory/decisions-api.md)) | A cheap, predictable guard and classifier, with a threshold we choose |
+| **Documents with evidence.** Document AI extraction can return confidence and source location for each field ([Doc AI](https://docs.sarvam.ai/doc-ai/getting-started/overview.md)) | A next step: highlight on the notice where each figure came from |
+| **The whole journey on one platform.** Vision, chat, translation, speech, decisions and hosted open models ([Token Factory](https://docs.sarvam.ai/api/token-factory.md)) | One key, one SDK, one bill; eight services in one small file |
+| **Sovereign AI.** Sarvam describes itself as India's full-stack sovereign AI platform, developed and operated in India, and DPDP compliant ([sarvam.ai](https://www.sarvam.ai/)) | It matters for family money data. Selvam still asks visitors not to upload real documents to the public demo |
+
+**Put simply:** a fee notice can go in as a photo, a grandparent can ask about it aloud in their own language, and the
+answer can come back spoken, with the figures protected, all on Sarvam.
 
 ### What we learned integrating Sarvam
 
