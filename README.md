@@ -2,17 +2,6 @@
 
 **An AI-powered family financial life assistant for Indian households, built on [Sarvam AI](https://www.sarvam.ai/).**
 
-Upload a school fee notice, ask about it in your own language, and Selvam shows what you owe, what you could
-save, and **whether the saving really happened**.
-
-`8 Sarvam products` · `10 Indian languages and English` · `Voice in, voice out` · `No sign-up`
-
-**[Open the live app](https://selvam-ai.onrender.com)** · **[Watch the demo video](https://www.youtube.com/watch?v=Y5I47cqNmbA)**
-
-The app runs on a free server: after a quiet spell, the first visit takes about a minute to wake it.
-
-![Home screen](docs/screenshots/day1-home.png)
-
 ## What is Selvam AI?
 
 *Selvam* (செல்வம்) means wealth. Selvam AI is a money assistant for the whole family: the parent who keeps track
@@ -32,6 +21,16 @@ English notice. It reads your papers, tells you what is due, finds where you can
 | 🔎 | **Search by meaning** | Find a payment by typing in any Indian language |
 | 🌐 | **Ten Indian languages** | Screens, answers and voice, plus English |
 | 🧾 | **Receipts for tax time** | Donation and payment receipts kept in one place |
+
+
+`8 Sarvam products` · `10 Indian languages and English` · `Voice in, voice out` · `No sign-up`
+
+**[Open the live app](https://selvam-ai.onrender.com)** · **[Watch the demo video](https://www.youtube.com/watch?v=Y5I47cqNmbA)**
+
+The app runs on a free server: after a quiet spell, the first visit takes about a minute to wake it.
+
+![Home screen](docs/screenshots/day1-home.png)
+
 
 ### Coming by 29 December
 
