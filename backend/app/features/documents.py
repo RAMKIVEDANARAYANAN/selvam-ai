@@ -8,7 +8,8 @@ from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
-from .. import config, db, limits, sarvam
+from .. import config, db, limits, sarvam, trace
+from .ask import stream
 
 router = APIRouter()
 log = logging.getLogger("selvam")
@@ -16,8 +17,14 @@ MAX_BYTES = 4 * 1024 * 1024
 TYPES = {"image/png", "image/jpeg", "application/pdf"}
 
 
+BILL_NAMES = {"electricity": "Electricity bill", "water": "Water bill", "mobile": "Mobile bill",
+              "broadband": "Broadband bill", "card": "Credit card bill", "insurance": "Insurance premium",
+              "maintenance": "Maintenance", "loan": "Loan instalment"}
+
+
 class Fields(BaseModel):
     doc_type: str = Field(pattern="^(fee_notice|bill|payment_receipt|donation_receipt)$")
+    bill_type: str | None = Field(None, pattern="^(electricity|water|mobile|broadband|card|insurance|maintenance|loan)$")
     provider: str = Field(min_length=2, max_length=120)
     amount: Decimal = Field(gt=0, le=100_000_000)
     date: date
@@ -46,14 +53,16 @@ def listing(request: Request):
     return [document_json(d) for d in docs]
 
 
-@router.post("/documents", dependencies=[Depends(limits.ai_call)])
-def upload(file: UploadFile, request: Request):
-    sid = request.state.sid
+def check_upload(file: UploadFile) -> bytes:
     if file.content_type not in TYPES:
         raise HTTPException(415, "Upload a PNG, JPG or PDF file.")
     data = file.file.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise HTTPException(413, "The file is larger than 4 MB.")
+    return data
+
+
+def read_document(sid, name, data, mime, listener=None) -> dict:
     digest = hashlib.sha256(data).hexdigest()
     with db.connect() as con:
         existing = db.one(con, "SELECT * FROM documents WHERE sid = ? AND hash = ?", sid, digest)
@@ -61,21 +70,49 @@ def upload(file: UploadFile, request: Request):
         return {**document_json(existing), "duplicate": True}
 
     note = ""
-    try:
-        fields = sarvam.extract(file.filename or "document", data, file.content_type)
-    except Exception:
-        log.exception("Document extraction failed")
-        fields = sample_result(digest)
-        if fields is None:
-            raise HTTPException(502, "Selvam could not read this document just now. Please try again.")
-        note = "The reading service did not respond. Showing a saved reading of this sample."
+    with trace.start("document", sid, f"Read {name}", listener) as t:
+        try:
+            with trace.span("Read document", "tool", name) as step:
+                fields = sarvam.extract(name, data, mime)
+                step["output"], step["summary"] = fields, "Sarvam Vision read the page"
+        except Exception:
+            log.exception("Document extraction failed")
+            fields = sample_result(digest)
+            if fields is None:
+                t.status = "error"
+                raise HTTPException(502, "Selvam could not read this document just now. Please try again.")
+            t.flags.append("saved sample reading")
+            note = "The reading service did not respond. Showing a saved reading of this sample."
+        with trace.span("Check fields", "guardrail", fields) as step:
+            missing = [label for key, label in (("provider", "organisation"), ("amount", "amount"), ("date", "date"))
+                       if not fields.get(key)]
+            step["summary"] = f"Please fill in: {', '.join(missing)}" if missing else "Organisation, amount and date found"
+            step["output"] = missing or "complete"
+        with trace.span("Look for a saving", "agent", fields) as step:
+            percent, amount = fields.get("discount_percent"), fields.get("amount")
+            found = bool(percent and amount and fields.get("instalment_dates"))
+            step["summary"] = f"An early-payment discount of {percent:g}% is printed" if found else "No discount printed"
+            step["output"] = found
+        t.answer = fields.get("doc_type", "other")
 
     # The file itself is not kept: only its hash and the fields read from it.
     with db.connect() as con:
-        did = db.insert(con, "documents", sid=sid, name=(file.filename or "document")[:120],
-                        kind=fields.get("doc_type", "other"), hash=digest, uploaded=config.DEMO_TODAY,
-                        status="extracted", fields=json.dumps(fields), note=note)
+        did = db.insert(con, "documents", sid=sid, name=name, kind=fields.get("doc_type", "other"), hash=digest,
+                        uploaded=config.DEMO_TODAY, status="extracted", fields=json.dumps(fields), note=note)
         return document_json(db.one(con, "SELECT * FROM documents WHERE id = ?", did))
+
+
+@router.post("/documents", dependencies=[Depends(limits.ai_call)])
+def upload(file: UploadFile, request: Request):
+    data = check_upload(file)
+    return read_document(request.state.sid, (file.filename or "document")[:120], data, file.content_type)
+
+
+@router.post("/documents/stream", dependencies=[Depends(limits.ai_call)])
+def upload_stream(file: UploadFile, request: Request):
+    data = check_upload(file)  # the file is read before the reply starts
+    sid, name, mime = request.state.sid, (file.filename or "document")[:120], file.content_type
+    return stream(lambda listener: {"document": read_document(sid, name, data, mime, listener)})
 
 
 @router.post("/documents/{did}/confirm")
@@ -103,8 +140,8 @@ def add_bill(con, sid, doc, f: Fields):
     if same:
         return {"message": "This bill is already on your list.", "goto": f"obligations/{same['id']}"}
     school = f.doc_type == "fee_notice"
-    oid = db.insert(con, "obligations", sid=sid, type="school" if school else "electricity",
-                    title=(f.purpose or ("School fee" if school else "Bill"))[:80], provider=f.provider,
+    oid = db.insert(con, "obligations", sid=sid, type="school" if school else f.bill_type or "electricity",
+                    title=(f.purpose or ("School fee" if school else BILL_NAMES[f.bill_type or "electricity"]))[:80], provider=f.provider,
                     amount=amount, due=f.date.isoformat(), source=doc["name"], document_id=doc["id"],
                     late_fee=db.paise(f.late_fee) if f.late_fee else None)
     if not (f.discount_percent and f.instalment_dates):

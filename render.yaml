@@ -9,3 +9,23 @@ services:
         sync: false
       - key: DEMO_TODAY
         value: "2026-12-24"
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: VIEWER_PASSWORD
+        sync: false
+      - key: DEMO_LOGINS
+        value: "false"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM
+        sync: false
+      - key: SMS_ALLOWED_NUMBERS
+        sync: false
+      - key: CRON_SECRET
+        sync: false

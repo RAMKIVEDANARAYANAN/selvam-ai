@@ -39,7 +39,7 @@ def home(request: Request):
 def reset(request: Request):
     sid = request.state.sid
     with db.connect() as con:
-        for table in ("documents", "obligations", "opportunities", "events", "receipts", "expenses"):
+        for table in ("documents", "obligations", "opportunities", "events", "receipts", "subscribers", "reminded", "plans", "statements", "budgets", "expenses"):
             con.execute(f"DELETE FROM {table} WHERE sid = ?", (sid,))
         seed.seed(con, sid)
     return {"ok": True}

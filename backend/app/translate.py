@@ -9,6 +9,8 @@ from . import db, sarvam
 
 log = logging.getLogger("selvam")
 SAVED = Path(__file__).with_name("translations.json")
+# Written the same way for SQLite and Postgres.
+SAVE = "INSERT INTO translations (lang, source, text) VALUES (?, ?, ?) ON CONFLICT DO NOTHING"
 
 # The ten Indian languages the app offers: code -> (name, Sarvam language code)
 LANGUAGES = {
@@ -38,8 +40,8 @@ def load_saved():
         return
     with db.connect() as con:
         for lang, pairs in json.loads(SAVED.read_text(encoding="utf-8")).items():
-            con.executemany("INSERT OR IGNORE INTO translations (lang, source, text) VALUES (?, ?, ?)",
-                            [(lang, source, text) for source, text in pairs.items()])
+            for source, text in pairs.items():
+                con.execute(SAVE, (lang, source, text))
 
 
 def cached(texts: list[str], lang: str) -> dict[str, str]:
@@ -55,6 +57,6 @@ def many(texts: list[str], lang: str) -> dict[str, str]:
     with ThreadPoolExecutor(4) as pool:
         done = {source: out for source, out in zip(texts, pool.map(lambda t: one(t, lang), texts)) if out}
     with db.connect() as con:
-        con.executemany("INSERT OR IGNORE INTO translations (lang, source, text) VALUES (?, ?, ?)",
-                        [(lang, source, text) for source, text in done.items()])
+        for source, text in done.items():
+            con.execute(SAVE, (lang, source, text))
     return done

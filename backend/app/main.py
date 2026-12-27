@@ -5,23 +5,29 @@ import time
 import uuid
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 
-from . import config, db, features, logs, resilience, seed
+from . import auth, config, db, features, logs, resilience, seed, settings
 
 logs.setup()
 log = logging.getLogger("selvam")
 app = FastAPI(title="Selvam AI")
 db.init()
+auth.ensure_admin()
 
 # Every module in app/features is picked up automatically.
 for info in pkgutil.iter_modules(features.__path__):
-    app.include_router(importlib.import_module(f"{features.__name__}.{info.name}").router, prefix="/api")
+    module = importlib.import_module(f"{features.__name__}.{info.name}")
+    app.include_router(module.router, prefix="/api")
+    for name, text in getattr(module, "PROMPTS", {}).items():
+        settings.register_prompt(name, text)
 
 
 @app.middleware("http")
 async def session(request: Request, call_next):
-    if not request.url.path.startswith("/api/") or request.url.path == "/api/health":
+    path = request.url.path
+    if not path.startswith("/api/") or path in ("/api/health", "/api/reminders/run") \
+            or path.startswith("/api/admin/"):
         return await call_next(request)
     sid = request.cookies.get("sid", "")
     with db.connect() as con:
@@ -29,6 +35,8 @@ async def session(request: Request, call_next):
             sid = uuid.uuid4().hex
             db.insert(con, "sessions", sid=sid)
             seed.seed(con, sid)
+        elif db.one(con, "SELECT sid FROM blocked WHERE sid = ?", sid):
+            return JSONResponse({"detail": "This session has been blocked."}, 403)
     request.state.sid = sid
     response = await call_next(request)
     if request.cookies.get("sid") != sid:

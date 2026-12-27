@@ -1,8 +1,12 @@
 import { useEffect, useState, type ComponentType } from "react";
-import { api, type ScreenProps } from "./api";
-import { BottomNav, Button, SampleDataNotice, Sidebar } from "./ds";
-import { chosen, LANGUAGES, useTranslation } from "./i18n";
-import { Page } from "./ui";
+import type { ScreenProps } from "./api";
+import { BottomNav, Icon, SampleDataNotice, Sidebar } from "./ds";
+import { chosen, useTranslation } from "./i18n";
+import { Popup } from "./nudge";
+import { LanguagePicker } from "./picker";
+import { Tour } from "./tour";
+import { Page, words } from "./ui";
+import { Welcome } from "./welcome";
 
 // Each file in screens/ is one screen, named by its file name.
 const modules = import.meta.glob<{ default: ComponentType<ScreenProps> }>("./screens/*.tsx", { eager: true });
@@ -12,7 +16,7 @@ const screens = Object.fromEntries(
 
 const readHash = () => {
   const [id, param] = location.hash.replace(/^#\/?/, "").split("/");
-  return { id: id || "home", param };
+  return { id: id || (location.pathname === "/admin" ? "admin" : "home"), param };
 };
 
 export function App() {
@@ -21,6 +25,8 @@ export function App() {
   // Screens have their own English and Tamil wording. Other languages are translated from the English.
   const lang: "en" | "ta" = language === "ta" ? "ta" : "en";
   useTranslation(language);
+  // Every new tab starts at the login page.
+  const [entered, setEntered] = useState(() => sessionStorage.getItem("entered") === "yes");
   useEffect(() => {
     const onHash = () => { setRoute(readHash()); scrollTo(0, 0); };
     addEventListener("hashchange", onHash);
@@ -28,26 +34,55 @@ export function App() {
   }, []);
   const go = (to: string) => { location.hash = to; };
   const Screen = screens[route.id];
-  const reset = async () => { await api("/reset", undefined, "POST"); go("home"); location.reload(); };
+
+  const [tour, setTour] = useState(-1);
+  const moveTour = (n: number) => { if (n < 0) localStorage.setItem("toured", "yes"); setTour(n); };
+
+  if (!entered) return <Welcome language={language} setLanguage={setLanguage} onEnter={(to) => {
+    sessionStorage.setItem("entered", "yes"); go(to); setRoute(readHash()); setEntered(true);
+    // A first-time visitor is shown round.
+    if (to === "home" && !localStorage.getItem("toured")) setTour(0);
+  }} />;
 
   return (
-    <div className={`app route-${route.id}`} key={language} lang={language}>
-      <div className="app-side"><Sidebar key={route.id} current={route.id} household="Sample family" user="Demo user" lang={lang} onNavigate={go} /></div>
+    <div className={`app route-${route.id}${tour >= 0 ? " touring" : ""}`} key={language} lang={language}>
+      {tour >= 0 && <Tour step={tour} lang={lang} go={go} onStep={moveTour} />}
+      {tour < 0 && route.id === "home" && <Popup lang={lang} go={go} />}
+      <div className="app-side"><Sidebar key={route.id} current={route.id} household="Sample family" user="Guest" lang={lang} onNavigate={go} /></div>
       <main className="app-main">
         <div className="app-bar">
           <SampleDataNotice lang={lang} />
-          <select className="language" translate="no" aria-label="Language" value={language} onChange={(e) => setLanguage(e.target.value)}>
-            {LANGUAGES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-          </select>
-          <Button variant="quiet" onClick={reset}>Reset demo</Button>
+          <LanguagePicker value={language} onChange={setLanguage} />
+          <Account lang={lang} route={route.id} onTour={() => setTour(0)} onSignOut={() => {
+            sessionStorage.removeItem("entered"); sessionStorage.removeItem("role"); sessionStorage.removeItem("popup"); setEntered(false);
+            fetch("/api/admin/logout", { method: "POST" });
+          }} />
         </div>
         <nav className="app-more" aria-label="More">
-          {["documents", "family", "transactions", "goals", "reports", "settings"].map((id) => <a key={id} href={`#${id}`}>{id}</a>)}
+          {["documents", "investments", "family", "transactions", "goals", "reports", "settings"].map((id) => <a key={id} href={`#${id}`}>{id}</a>)}
         </nav>
         {Screen ? <Screen key={route.id} lang={lang} param={route.param} go={go} />
           : <Page title="Coming soon"><p className="note">This screen is not built yet.</p></Page>}
       </main>
       <div className="app-bottom"><BottomNav key={route.id} current={route.id} lang={lang} onNavigate={go} /></div>
     </div>
+  );
+}
+
+/** The account menu. It closes after a choice and when the screen changes. */
+function Account({ lang, route, onSignOut, onTour }: { lang: "en" | "ta"; route: string; onSignOut: () => void; onTour: () => void }) {
+  const t = words(lang);
+  return (
+    <details className="account" key={route}>
+      <summary aria-label={t("Account menu", "கணக்கு")}><Icon name="users" size={18} /><Icon name="chevron-down" size={16} /></summary>
+      <div className="account-menu sv-card">
+        <button type="button" onClick={(e) => { e.currentTarget.closest("details")!.open = false; onTour(); }}><Icon name="eye" size={16} />{t("Take the tour", "வழிகாட்டி")}</button>
+        <a href="#how"><Icon name="sparkles" size={16} />{t("How it works", "எப்படி வேலை செய்கிறது")}</a>
+        <a href="#settings"><Icon name="settings" size={16} />{t("Settings", "அமைப்புகள்")}</a>
+        {sessionStorage.getItem("role") === "admin" &&
+          <a href="#admin"><Icon name="shield-check" size={16} />{t("Admin console", "Admin")}</a>}
+        <button type="button" onClick={onSignOut}><Icon name="arrow-left-right" size={16} />{t("Sign out", "வெளியேறு")}</button>
+      </div>
+    </details>
   );
 }

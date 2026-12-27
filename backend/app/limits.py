@@ -1,12 +1,11 @@
 """Keeps strangers on the public URL from using up the Sarvam credit."""
-import os
 import time
 from collections import defaultdict, deque
 
 from fastapi import HTTPException, Request
 
-PER_MINUTE = int(os.getenv("AI_PER_MINUTE", "8"))
-PER_DAY = int(os.getenv("AI_PER_DAY", "500"))
+from . import settings
+
 _recent = defaultdict(deque)
 _day = {"date": "", "count": 0}
 
@@ -43,7 +42,7 @@ def ai_call(request: Request):
     today = time.strftime("%Y-%m-%d")
     if _day["date"] != today:
         _day.update(date=today, count=0)
-    if len(calls) >= PER_MINUTE or _day["count"] >= PER_DAY:
+    if len(calls) >= settings.get("per_minute") or _day["count"] >= settings.get("per_day"):
         raise HTTPException(429, "Too many requests. Please try again in a minute.")
     calls.append(now)
     _day["count"] += 1

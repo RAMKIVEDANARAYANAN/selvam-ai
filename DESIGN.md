@@ -57,7 +57,9 @@ A saving is real only when a document proves it. Show its state every time, with
 - Primary buttons darken to `green-deep` on hover; secondary and quiet ones fill with `green-tint`.
 - Focus is a 2px solid ring in `focus`, 2px clear of the control. On `emerald` it is `gold`.
 - Every control is at least 44px high (`control`).
-- Color changes take 150ms. The only continuous motion is the recording waveform, and it stops when a person asks for reduced motion.
+- Color changes take 150ms.
+- Motion shows progress or a change: cards rise in, agent steps appear and tick off, a scan line moves while a document is read, totals count up and a tick draws when a saving is verified.
+- Continuous motion is only for something that is happening or for the small coin in the illustrations. All of it stops when a person asks for reduced motion.
 
 ## Iconography
 
@@ -78,3 +80,13 @@ A saving is real only when a document proves it. Show its state every time, with
 - Conversation stays with the record it concerns, so a question about a bill opens from that bill.
 - Show a family member’s figures only if that member has shared them. Otherwise write "Not shared", with no amount.
 - Put `SampleDataNotice` on every screen that uses demo data.
+
+## Illustrations
+
+- Draw them as inline SVG in the token colours, in `frontend/src/illustrations.tsx`. Use them for the welcome card and empty screens only.
+
+## Marking AI
+
+- Mark only what a model does: reading a document, answering, speech. Use the sparkle mark from `frontend/src/ai.tsx`.
+- Never mark a calculation done in code, such as the fee comparison.
+- The mark breathes slowly, and quickens only while the model is working.

@@ -18,3 +18,6 @@ export function Status({ error, data }: { error: string; data: unknown }) {
 export const fmtDate = (iso: string) =>
   new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 export const inr = (n: number) => "₹" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+
+/** Picks the English or Tamil label. */
+export const words = (lang: "en" | "ta") => (en: string, ta: string) => (lang === "ta" ? ta : en);

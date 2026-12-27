@@ -29,5 +29,21 @@
   "date": "2026-12-12",
   "purpose": "Anna Prasadam donation",
   "payment_method": "UPI"
+ },
+ "bd6366c3cfd692bcd09db6bec5702fe182c956e431a6662119fb210973d613eb": {
+  "doc_type": "bill",
+  "bill_type": "electricity",
+  "provider": "Sample Power Board (SAMPLE)",
+  "amount": 3120,
+  "date": "2027-01-08",
+  "late_fee": 100
+ },
+ "e06050c9e4a346a6f0e3cc301d191e794825966c6456f251706bdcd25db1c549": {
+  "doc_type": "bill",
+  "bill_type": "card",
+  "provider": "Sample Travel Card (SAMPLE)",
+  "amount": 12740,
+  "date": "2027-01-04",
+  "late_fee": 750
  }
 }

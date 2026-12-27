@@ -1,13 +1,15 @@
 import { useRef, useState, type FormEvent } from "react";
-import { api, useApi, type ScreenProps } from "../api";
+import { addStep, api, stream, useApi, type ScreenProps, type Step } from "../api";
 import { chosen } from "../i18n";
+import { Steps } from "../steps";
+import { AiStrip, AiTag } from "../ai";
 import { ChatMessage, EvidenceCard, IconButton } from "../ds";
 import { Page } from "../ui";
 
-type Msg = { from: "user" | "selvam"; text: string; evidence?: { title: string; source: string; rows: [string, string][] }[]; spoken?: boolean };
+type Msg = { from: "user" | "selvam"; text: string; ai?: boolean; steps?: Step[]; evidence?: { title: string; source: string; rows: [string, string][] }[]; spoken?: boolean };
 // The school fee question is offered only once a fee notice has been read; before that there is nothing to answer it from.
 const suggestions = (hasFee: boolean) => ["இந்த வாரம் என்ன bills கட்டணும்?",
-  hasFee ? "School fees bulk-aa pay panna evlo save aagum?" : "Electricity bill eppo kattanum?", "What is due before 5 January?"];
+  hasFee ? "School fees bulk-aa pay panna evlo save aagum?" : "Electricity bill eppo kattanum?", "What is due this week, and how much can I save on my bills?", "What is due before 5 January?"];
 const isTamil = (s: string) => /[\u0B80-\u0BFF]/.test(s);
 
 // Kept outside the component so the conversation survives moving between screens.
@@ -17,6 +19,7 @@ export default function Ask({ lang }: ScreenProps) {
   const [messages, setMessages] = useState<Msg[]>(history);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [live, setLive] = useState<Step[]>([]);
   const [recording, setRecording] = useState(false);
   const [error, setError] = useState("");
   const recorder = useRef<MediaRecorder>();
@@ -28,10 +31,10 @@ export default function Ask({ lang }: ScreenProps) {
   async function ask(question: string) {
     if (!question.trim() || busy) return;
     add({ from: "user", text: question });
-    setText(""); setError(""); setBusy(true);
+    setText(""); setError(""); setBusy(true); setLive([]);
     try {
-      const r = await api("/ask", { text: question, lang: chosen() });
-      add({ from: "selvam", text: r.answer, evidence: r.evidence });
+      const r = await stream("/ask/stream", { text: question, lang: chosen() }, (s) => setLive((all) => addStep(all, s)));
+      add({ from: "selvam", text: r.answer, evidence: r.evidence, steps: r.steps, ai: !r.fallback && !r.refused });
     } catch (e: any) { setError(e.message); }
     setBusy(false);
   }
@@ -72,6 +75,8 @@ export default function Ask({ lang }: ScreenProps) {
 
   return (
     <Page title={lang === "ta" ? "செல்வத்திடம் கேள்" : "Ask Selvam"} lang={lang}>
+      <AiStrip busy={busy} title={busy ? (lang === "ta" ? "AI யோசிக்கிறது" : "AI is thinking") : (lang === "ta" ? "AI உதவியாளர்" : "AI assistant")}
+        text={lang === "ta" ? "Agents உங்கள் பதிவுகளைப் படித்து, ஒவ்வொரு தொகையையும் சரிபார்க்கின்றன." : "Agents read your records, and every amount and date is checked."} />
       <div className="chat" aria-live="polite">
         <ChatMessage lang="en">Ask about your bills and savings in English, தமிழ் or Tanglish.</ChatMessage>
         {messages.map((m, i) => <div key={i} className="stack">
@@ -79,11 +84,14 @@ export default function Ask({ lang }: ScreenProps) {
           <ChatMessage from={m.from} lang={isTamil(m.text) ? "ta" : "en"}
             evidence={m.evidence?.map((e) => <EvidenceCard key={e.title} title={e.title} rows={e.rows} source={e.source} />)}>{m.text}</ChatMessage>
           </div>
+          {m.ai && <AiTag>{lang === "ta" ? "AI பதில்" : "Written by AI"}</AiTag>}
+          {m.steps && <Steps steps={m.steps} lang={lang} open={i === messages.length - 1} />}
           {m.from === "selvam" && <div className="row"><button type="button" className="sv-link" onClick={() => listen(m.text)}>Listen</button></div>}
         </div>)}
-        {busy && <p className="note" role="status">Selvam is working…</p>}
+        {busy && (live.length ? <Steps steps={live} lang={lang} open live />
+          : <p className="note" role="status">Selvam is working…</p>)}
       </div>
-      <div className="ask-bar">
+      <div className="ask-bar" data-tour="ask">
         {error && <p className="note error" role="alert">{error}</p>}
         <div className="row" translate="no">{suggestions(hasFee).map((s) => <button key={s} type="button" className="sv-link" onClick={() => ask(s)}>{s}</button>)}</div>
         <form onSubmit={submit}>

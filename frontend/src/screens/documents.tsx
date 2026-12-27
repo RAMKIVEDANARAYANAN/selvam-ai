@@ -1,23 +1,29 @@
 import { useState, type FormEvent } from "react";
-import { api, useApi, type ScreenProps } from "../api";
+import { addStep, api, stream, useApi, type ScreenProps, type Step } from "../api";
+import { Steps } from "../steps";
+import { AiStrip } from "../ai";
+import { EmptyFolder, Tick } from "../illustrations";
 import { Button, DocumentCard, SelectField, TextField, UploadZone } from "../ds";
-import { fmtDate, Page, Status } from "../ui";
+import { fmtDate, Page, Status, words } from "../ui";
 
 const KINDS: Record<string, string> = { fee_notice: "Fee notice", bill: "Bill", payment_receipt: "Payment receipt", donation_receipt: "Donation receipt" };
-const SAMPLES = [["fee_notice.png", "School fee notice"], ["payment_receipt.png", "Fee payment receipt"], ["donation_receipt.png", "Donation receipt"]];
+const BILLS: Record<string, string> = { electricity: "Electricity", water: "Water", mobile: "Mobile", broadband: "Broadband", card: "Credit card", insurance: "Insurance", maintenance: "Maintenance", loan: "Loan" };
+const SAMPLES = [["electricity_bill.png", "Electricity bill"], ["card_statement.png", "Card statement"], ["fee_notice.png", "School fee notice"], ["payment_receipt.png", "Fee payment receipt"], ["donation_receipt.png", "Donation receipt"]];
 
-export default function Documents({ go }: ScreenProps) {
+export default function Documents({ lang, go }: ScreenProps) {
+  const t = words(lang);
   const { data, error, reload } = useApi<any[]>("/documents");
   const [review, setReview] = useState<any>();
   const [busy, setBusy] = useState("");
+  const [steps, setSteps] = useState<Step[]>([]);
   const [message, setMessage] = useState<{ text: string; goto?: string; bad?: boolean }>();
 
   async function send(file: File) {
-    setBusy(file.name); setMessage(undefined); setReview(undefined);
+    setBusy(file.name); setMessage(undefined); setReview(undefined); setSteps([]);
     try {
       const form = new FormData();
       form.append("file", file);
-      const doc = await api("/documents", form);
+      const { document: doc } = await stream("/documents/stream", form, (s) => setSteps((all) => addStep(all, s)));
       if (doc.duplicate && doc.status === "verified") setMessage({ text: "You already added this file." });
       else setReview(doc);
       reload();
@@ -31,20 +37,25 @@ export default function Documents({ go }: ScreenProps) {
   }
 
   return (
-    <Page title="Documents">
-      <p className="note">Demo site. Do not upload real financial documents. Files are read and not stored.</p>
+    <Page title={t("Documents", "ஆவணங்கள்")} lang={lang}>
+      <p className="note">{t("Sample data. Do not upload real financial documents. Files are read and not stored.", "மாதிரி தரவு. உண்மையான நிதி ஆவணங்களைப் பதிவேற்ற வேண்டாம். கோப்புகள் சேமிக்கப்படாது.")}</p>
+      <AiStrip busy={!!busy} title={busy ? t("AI is reading your document", "AI ஆவணத்தைப் படிக்கிறது") : t("AI reads your documents", "AI உங்கள் ஆவணங்களைப் படிக்கும்")}
+        text={t("You check what it read before anything is used.", "பயன்படுத்தும் முன் நீங்கள் சரிபார்ப்பீர்கள்.")} />
       <UploadZone onFiles={(f) => f[0] && send(f[0])} />
-      <div className="row">
-        <span className="note">Or try a sample:</span>
+      <div className="row" data-tour="samples">
+        <span className="note">{t("Or try a sample:", "அல்லது ஒரு மாதிரியை முயற்சிக்கவும்:")}</span>
         {SAMPLES.map(([file, label]) => <Button key={file} variant="secondary" disabled={!!busy} onClick={() => sample(file)}>{label}</Button>)}
       </div>
-      {busy && <DocumentCard name={busy} kind="Document" uploaded="Today" status="reading" />}
+      {busy && <div className="scan"><DocumentCard name={busy} kind="Document" uploaded="Today" status="reading" /></div>}
+      {steps.length > 0 && <Steps steps={steps} lang={lang} open live={!!busy} />}
       {message && <div className="row" role="status">
+        {/is now verified|Payment verified/.test(message.text) && <Tick />}
         <p className={message.bad ? "note error" : "note"}>{message.text}</p>
         {message.goto && <Button onClick={() => go(message.goto!)}>View</Button>}
       </div>}
-      {review && <Review key={review.id} doc={review} onDone={(r) => { setReview(undefined); setMessage({ text: r.message, goto: r.goto }); reload(); }} />}
+      {review && <Review lang={lang} key={review.id} doc={review} onDone={(r) => { setReview(undefined); setMessage({ text: r.message, goto: r.goto }); reload(); }} />}
       <Status error={error} data={data} />
+      {data?.length === 0 && !busy && <div className="empty"><EmptyFolder /><p className="note">{t("No documents yet. Upload one, or try a sample.", "இன்னும் ஆவணங்கள் இல்லை. ஒன்றைப் பதிவேற்றுங்கள்.")}</p></div>}
       <div className="g2">
         {data?.map((d) => <div key={d.id} className="stack">
           <DocumentCard name={d.name} kind={KINDS[d.kind] ?? "Document"} uploaded={fmtDate(d.uploaded)}
@@ -57,15 +68,16 @@ export default function Documents({ go }: ScreenProps) {
   );
 }
 
-function Review({ doc, onDone }: { doc: any; onDone: (r: any) => void }) {
+function Review({ lang, doc, onDone }: { lang: "en" | "ta"; doc: any; onDone: (r: any) => void }) {
   const f = doc.fields;
   const [v, set] = useState({
-    doc_type: KINDS[f.doc_type] ? f.doc_type : "bill", provider: f.provider ?? "", amount: String(f.amount ?? ""), date: f.date ?? "",
+    doc_type: KINDS[f.doc_type] ? f.doc_type : "bill", bill_type: BILLS[f.bill_type] ? f.bill_type : "electricity", provider: f.provider ?? "", amount: String(f.amount ?? ""), date: f.date ?? "",
     discount_percent: String(f.discount_percent || ""), late_fee: String(f.late_fee || ""),
     instalment_dates: (f.instalment_dates ?? []).join(", "), purpose: f.purpose ?? "",
     payment_method: f.payment_method ?? "", registration: f.registration ?? "",
   });
   const [error, setError] = useState("");
+  const t = words(lang);
   const field = (key: keyof typeof v, label: string, type = "text") =>
     <TextField label={label} type={type} value={v[key]} onChange={(e) => set({ ...v, [key]: e.target.value })} />;
 
@@ -74,6 +86,7 @@ function Review({ doc, onDone }: { doc: any; onDone: (r: any) => void }) {
     try {
       onDone(await api(`/documents/${doc.id}/confirm`, {
         ...v,
+        bill_type: v.doc_type === "bill" ? v.bill_type : null,
         discount_percent: v.discount_percent || null, late_fee: v.late_fee || null,
         instalment_dates: v.instalment_dates.split(",").map((s: string) => s.trim()).filter(Boolean),
       }));
@@ -82,10 +95,12 @@ function Review({ doc, onDone }: { doc: any; onDone: (r: any) => void }) {
 
   return (
     <form className="sv-card stack" onSubmit={save}>
-      <h2>Check what Selvam read</h2>
+      <h2>{t("Check what Selvam read", "செல்வம் படித்ததைச் சரிபார்க்கவும்")}</h2>
       {doc.note && <p className="note">{doc.note}</p>}
       <SelectField label="Type" options={Object.values(KINDS)} value={KINDS[v.doc_type]}
         onChange={(e) => set({ ...v, doc_type: Object.keys(KINDS).find((k) => KINDS[k] === e.target.value)! })} />
+      {v.doc_type === "bill" && <SelectField label="Bill for" options={Object.values(BILLS)} value={BILLS[v.bill_type]}
+        onChange={(e) => set({ ...v, bill_type: Object.keys(BILLS).find((k) => BILLS[k] === e.target.value)! })} />}
       <div className="g2">
         {field("provider", "Organisation")}
         {field("amount", "Amount (₹)", "number")}
@@ -101,7 +116,7 @@ function Review({ doc, onDone }: { doc: any; onDone: (r: any) => void }) {
         </>}
       </div>
       {error && <p className="note error" role="alert">{error}</p>}
-      <div className="row"><button className="sv-btn sv-btn-primary" type="submit">Confirm details</button></div>
+      <div className="row"><button className="sv-btn sv-btn-primary" type="submit">{t("Confirm details", "உறுதி செய்")}</button></div>
     </form>
   );
 }

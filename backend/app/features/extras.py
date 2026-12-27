@@ -1,7 +1,7 @@
-"""Tax vault, family, transactions and goals. Family, transactions and goals are sample data."""
+"""Tax vault, family and goals. Family and goals are sample data."""
 from fastapi import APIRouter, Request
 
-from .. import db, transactions
+from .. import db
 
 router = APIRouter()
 
@@ -21,11 +21,6 @@ def family():
                       {"label": "Partner", "value": 14650}],
             "members": [["You", "Sees shared bills and own spending"], ["Partner", "Sees shared bills and own spending"],
                         ["Parent", "Not shared"]]}
-
-
-@router.get("/transactions")
-def listing(request: Request):
-    return transactions.all_for(request.state.sid)
 
 
 @router.get("/goals")

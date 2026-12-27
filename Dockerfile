@@ -13,6 +13,7 @@ WORKDIR /app
 COPY backend/requirements.txt backend/
 RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend/app backend/app
+COPY backend/evals/results.json backend/evals/results.json
 COPY samples samples
 COPY --from=web /app/frontend/dist frontend/dist
 ENV PYTHONUNBUFFERED=1 DB_PATH=/tmp/selvam.db

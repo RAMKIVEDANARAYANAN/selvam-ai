@@ -15,6 +15,7 @@ MASKS = [
     (re.compile(r"\bsk_[A-Za-z0-9_\-]{8,}"), "[key]"),
     (re.compile(r"(?i)(api[-_ ]?(?:subscription[-_ ]?)?key|password|authorization)([\"'=: ]+)[^\s\"',}]+"), r"\1\2[hidden]"),
     (re.compile(r"postgres(?:ql)?://[^\s\"']+"), "[database]"),
+    (re.compile(r"(?i)(twilio[_ ]?auth[_ ]?token|cron[_ ]?secret)([\"'=: ]+)[^\s\"',}]+"), r"\1\2[hidden]"),
     (re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b"), "[pan]"),
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), "[email]"),
     (re.compile(r"(?<![\d.₹,])(?:\+91[ -]?)?[6-9]\d{9}(?!\d)"), "[phone]"),
