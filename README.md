@@ -29,7 +29,7 @@ English notice. It reads your papers, tells you what is due, finds where you can
 | 🌐 | **Ten Indian languages** | Screens, answers and voice, plus English ([see all eleven](#one-family-app-eleven-languages)) |
 | 🧾 | **TaxSaathi** | Donation and payment receipts in one place |
 
-`8 Sarvam products` · `10 Indian languages and English` · `Voice in, voice out`
+`8 Sarvam products in the app` · `3 more in support` · `10 Indian languages and English` · `Voice in, voice out`
 
 **[Open the live app](https://selvam-ai.onrender.com)** · **[Watch Selvam in action](https://www.youtube.com/watch?v=Y5I47cqNmbA)**
 
@@ -39,25 +39,33 @@ The app runs on a free server: after a quiet spell, the first visit takes about 
 
 ### Powered by Sarvam AI
 
-Eight Sarvam services, one API key. [How each one works and why it matters](#how-selvam-uses-the-sarvam-ai-ecosystem) · [What makes Sarvam distinctive](#what-makes-sarvam-distinctive)
+Eight Sarvam services run in the app, and three more supported the project. [How each one works and why it matters](#how-selvam-uses-the-sarvam-ai-ecosystem) · [What makes Sarvam distinctive](#what-makes-sarvam-distinctive)
 
 | Sarvam service | Model / API | What it does in Selvam | How it helps the family |
 | --- | --- | --- | --- |
-| **Vision** | `doc_ai.extract` | Turns a notice, bill or receipt into structured fields | No typing, and the discount and last date are picked up |
+| **Document AI (Vision)** | `doc_ai.extract` | Turns a notice, bill or receipt into structured fields | No typing, and the discount and last date are picked up |
 | **Chat** | `sarvam-105b` | Answers questions from the household's records | They can ask in Tamil or Tanglish, not only English |
-| **Translate** | `mayura:v1` | Puts the screens and answers into the chosen Indian language | Grandparents and parents can use the same app |
+| **Mayura / Sarvam Translate** | `mayura:v1` | Puts the screens and answers into the chosen Indian language | Grandparents and parents can use the same app |
 | **Dictate** | `dictate.transcribe` | Writes a spoken expense, without filler words and with figures as digits | Say it while it is fresh, with nothing to type |
 | **Sarvam Prism** | Decisions API, `sarvam-prism` | Sorts each expense into a category; turns away off-topic questions | Tidy records, and an assistant that stays on the family's money |
 | **Token Factory** | `embeddinggemma-2` on `/v2/embeddings` | Searches transactions by meaning | Type காய்கறி and find the vegetables entry |
 | **Speech to text** | `saaras:v4` | Turns a spoken question into text | Anyone who finds typing Tamil hard can speak instead |
 | **Text to speech** | `bulbul:v4-flash` | Reads an answer aloud | Elders and busy parents can listen |
 
+**Supporting services**, used around the app and not inside it:
+
+| Supporting service | How we used it | Where it stands |
+| --- | --- | --- |
+| **Content Studio** | Dubbed the English walkthrough into Tamil with its Dubbing API ([dub_video.py](tools/dub_video.py)) | Used for the video; not part of the app |
+| **Voice Agents** | Set up a "Selvam" money-helper agent, with instructions to explain bills and savings and give no investment advice, and tested it | Tested on Sarvam's platform; not yet connected to the app |
+| **Cowork** | Tried as a work assistant alongside the build | Tested; not part of the app |
+
 ## Where to look
 
 | Question | Short answer | See it |
 | --- | --- | --- |
 | **Does it work?** | A fee notice goes all the way to a verified saving, with no sign-up | [Live app](https://selvam-ai.onrender.com) · [five-minute tour](#five-minute-tour) · [flow test](backend/tests/test_flow.py) |
-| **How deep is Sarvam?** | Eight services, each doing a job the app depends on, with 105B planning, calling tools and reviewing | [The eight services](#how-selvam-uses-the-sarvam-ai-ecosystem) · [sarvam.py](backend/app/sarvam.py) |
+| **How deep is Sarvam?** | Eight services inside the app, each doing a job it depends on, and three in support, with 105B planning, calling tools and reviewing | [The eight services](#how-selvam-uses-the-sarvam-ai-ecosystem) · [sarvam.py](backend/app/sarvam.py) |
 | **Who is it for?** | Families who juggle fees and bills, and would rather ask in their own language | [The problem](#the-problem) · [eleven languages](#one-family-app-eleven-languages) |
 | **What is different?** | A saving counts only when a receipt proves it | [Verified savings](#bills-documents-and-verified-savings) · [documents.py](backend/app/features/documents.py) |
 | **What if something fails?** | Retries, a circuit breaker per service and answers from your own records | [Trust, safety and reliability](#trust-safety-and-reliability) · [tests](backend/tests/test_resilience.py) |
@@ -181,7 +189,7 @@ made and have not been reviewed by a native speaker of every language.
 
 ## How Selvam uses the Sarvam AI ecosystem
 
-Selvam runs its AI entirely on Sarvam: eight products, one SDK ([`sarvamai`](https://pypi.org/project/sarvamai/)),
+Selvam runs its AI entirely on Sarvam: eight products inside the app, one SDK ([`sarvamai`](https://pypi.org/project/sarvamai/)),
 one API key. Every call goes through one file, [backend/app/sarvam.py](backend/app/sarvam.py), which adds timeouts,
 retries, a circuit breaker and cost tracking.
 
@@ -212,12 +220,12 @@ flowchart TB
 
 | Sarvam service | Model / API | Used for | How it helps the family |
 | --- | --- | --- | --- |
-| **Vision** | `doc_ai.extract` with a JSON schema | Fee notices, bills, receipts, receipt photos, scanned statements | No typing, and discounts and last dates are picked up |
+| **Document AI (Vision)** | `doc_ai.extract` with a JSON schema | Fee notices, bills, receipts, receipt photos, scanned statements | No typing, and discounts and last dates are picked up |
 | **Chat** | `sarvam-105b` | Answering, writing and reviewing; reading expense notes | They can ask in Tamil or Tanglish, not only English |
 | **Tool calling** | `sarvam-105b` with `tools` | On multi-part questions, each specialist agent chooses which records to fetch | Answers come from their data, not general knowledge |
 | **Speech to text** | `saaras:v4` | Spoken questions | Speaking is easier than typing Tamil |
 | **Dictate** | `dictate.transcribe` | Spoken expenses, without filler words and with figures as digits | Say it while it is fresh |
-| **Translate** | `mayura:v1` | Screens and answers in ten Indian languages | Parents and grandparents can use the same app |
+| **Mayura / Sarvam Translate** | `mayura:v1` | Screens and answers in ten Indian languages | Parents and grandparents can use the same app |
 | **Sarvam Prism** | Decisions API, `sarvam-prism` | Sorts each expense; judges whether a question is about family money | Tidy records, and an assistant that stays on topic |
 | **Token Factory** | `embeddinggemma-2` on `/v2/embeddings` | Searches transactions by meaning | Type காய்கறி and find the vegetables entry |
 | **Text to speech** | `bulbul:v4-flash` | Reading answers aloud | Elders and busy parents can listen |
@@ -234,7 +242,7 @@ flowchart TB
 | Bank statement (PDF or photo) | ✓ | | | | | | | |
 | Screens in your language | | | | | ✓ | | | |
 
-### Sarvam Vision: paper to structured data
+### Sarvam Document AI (Vision): paper to structured data
 
 Vision is given a **JSON schema** that names what Selvam needs, so it returns fields and not a block of text:
 
@@ -298,6 +306,26 @@ languages are translated from English. A translation that changes any number is 
 - The transcript is shown for checking before anything is sent or saved.
 - **Bulbul v4 Flash** reads the answer in the language it is written in. Repeated text is served from a
   small cache.
+
+### The three supporting services
+
+| Supporting service | How we used it | Where it stands |
+| --- | --- | --- |
+| **Content Studio** | Dubbed the English walkthrough into Tamil with its Dubbing API ([dub_video.py](tools/dub_video.py)) | Used for the video; not part of the app |
+| **Voice Agents** | Set up a "Selvam" money-helper agent, with instructions to explain bills and savings and give no investment advice, and tested it | Tested on Sarvam's platform; not yet connected to the app |
+| **Cowork** | Tried as a work assistant alongside the build | Tested; not part of the app |
+
+#### Content Studio: the walkthrough in Tamil
+
+The two-minute walkthrough was recorded in English, then dubbed into Tamil with the Dubbing API of Sarvam Content
+Studio. [tools/dub_video.py](tools/dub_video.py) does it in one command:
+
+```bash
+python tools/dub_video.py walkthrough.mp4 ta-IN walkthrough-tamil.mp4
+```
+
+One thing we met: `sarvamai` 0.1.52 could not read the reply when a job started, although the job ran. The script
+carries on and reads the status directly.
 
 ### What we saw when testing
 
