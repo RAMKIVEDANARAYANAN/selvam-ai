@@ -1,6 +1,7 @@
+import { Art } from "./art";
 import { useState, type FormEvent } from "react";
 import { api, useApi } from "./api";
-import { Button, Icon, TextField } from "./ds";
+import { Button, TextField } from "./ds";
 import { Status, words } from "./ui";
 
 /** Sign up for a text a week before each bill, and see what it will say. */
@@ -21,7 +22,7 @@ export function Reminders({ lang }: { lang: "en" | "ta" }) {
   };
   return (
     <section className="sv-card stack" data-tour="sms">
-      <div className="row"><Icon name="bell" size={20} /><h2>{t("SMS reminders, a week ahead", "ஒரு வாரம் முன்பே SMS நினைவூட்டல்")}</h2></div>
+      <div className="row"><Art name="bell" size={32} /><h2>{t("SMS reminders, a week ahead", "ஒரு வாரம் முன்பே SMS நினைவூட்டல்")}</h2></div>
       {data.preview
         ? <><p className="note">{data.delivers ? t("Your next message", "அடுத்த செய்தி") : t("Preview of your next message", "அடுத்த செய்தியின் முன்னோட்டம்")}</p>
           <p className="sms">{data.preview}</p></>

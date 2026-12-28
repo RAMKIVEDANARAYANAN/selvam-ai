@@ -14,6 +14,13 @@ English notice. It reads your papers, tells you what is due, finds where you can
 
 | | Feature | What it means for your family |
 | --- | --- | --- |
+| 🔊 | **Hear today's summary** | One tap reads out the next bill, money available and one way to save, in your language |
+| 🛒 | **Before you buy** | Live price search across shops, the real cost after offers, and whether it fits this month |
+| 🤖 | **AI's view, clearly labelled** | An AI-generated opinion on a purchase, EMI, loan or fee choice, with a caution |
+| 🔮 | **Money Twin (digital twin)** | A three-year what-if for a car, a job break, a rise, a baby or a loan |
+| 🪙 | **Gold, silver, shares, FD** | Daily Nifty 50 and gold and silver ETF prices, and dated FD rates, as animated cards |
+| 🎮 | **Level Up (for Gen Z)** | Money score, streaks, badges, a shareable monthly wrap, goal cards and bill split |
+| 👨‍👩‍👧 | **Family Hub** | Who spent what, a fair split, reports to download and share, private spending kept private |
 | 🎯 | **Life goals** | Plan a foreign trip, a home, education and retirement; see the monthly amount needed and track progress |
 | 🏦 | **Statement analysis and disputes** | Upload a month or a year of statements: see where you spend, spot double or odd charges, get a draft dispute letter |
 | 📊 | **Budgets** | A monthly limit for each category, with a warning before you cross it |
@@ -28,6 +35,9 @@ English notice. It reads your papers, tells you what is due, finds where you can
 | 🔎 | **Search by meaning** | Find a payment by typing in any Indian language |
 | 🌐 | **Ten Indian languages** | Screens, answers and voice, plus English ([see all eleven](#one-family-app-eleven-languages)) |
 | 🧾 | **TaxSaathi** | Donation and payment receipts in one place |
+| 💳 | **Card points and perks** | What points are worth, when they lapse, what they take off the trip goal, and which card to use |
+| 🛡️ | **Scam check** | Paste or snap a suspicious message and see or hear the warning signs |
+| ✨ | **Save smarter** | Store price comparison, no-cost EMI and loan prepayment checks, avoidable charges, a yearly expense pot, warranties and forgotten money |
 
 `8 Sarvam products in the app` · `3 more in support` · `10 Indian languages and English` · `Voice in, voice out`
 
@@ -102,8 +112,11 @@ Selvam is built around four choices:
 | 5 | **Ask**: `What is due this week, and how much can I save on my bills?` and open **How Selvam worked this out** | 105B planning and tool calling |
 | 6 | **Transactions**: say or type `டீக்கு 100 ரூபாய்`, then search `petrol` or `காய்கறி` | Dictate, 105B, Prism and Token Factory |
 | 7 | **Transactions** → *Analyse a statement* → *Try sample: 12 months* | — (CSV is parsed by code) |
-| 8 | **Reports** → *Download plan (PDF)* | — |
-| 9 | Pick **हिन्दी**, **తెలుగు** or another language at the top | Sarvam Translate |
+| 8 | **Family Hub** → *Our money plan* | — |
+| 9 | **Home** → *Hear today's summary* | Translate and Bulbul |
+| 10 | **Save Smarter** → *Before you buy* → *Ask AI for its view* | 105B |
+| 11 | **Money Decisions** → ask `What if we buy an 8 lakh car next June?` | 105B |
+| 12 | Pick **हिन्दी**, **తెలుగు** or another language at the top | Sarvam Translate |
 
 A guided tour inside the app walks through the same ground.
 
@@ -118,9 +131,20 @@ compares paying in full with a discount against instalments, including the inter
 
 A receipt verifies a saving only if the organisation and discounted amount match and it is dated by the deadline.
 
+### Hear today's summary
+
+One button on Home reads out any overdue or next bill, the money available after the next 30 days of bills, a missed
+SIP and one way to save. Code picks the facts and does the sums. Sarvam Translate puts them into the chosen language
+(Tamil is written by hand) and Bulbul speaks them. The words are shown too, and remain if the voice is unavailable.
+
 ### Ask Selvam, in Tamil, Tanglish or English
 
 ![Ask Selvam](docs/screenshots/ask.png)
+
+**Talking to Selvam.** Tap the microphone once and speak: recording stops when you pause and the question is sent.
+*Voice chat* reads each answer aloud and listens again. Questions and answers work in English, ten Indian languages
+and Tanglish; a question in a language other than Tamil is put into English for the agents and the safety checks, and
+the answer is translated back.
 
 ### Say or snap an expense, and set budgets
 
@@ -142,7 +166,7 @@ A flag is a question to check, not proof that anything is wrong.
 ### Life goal planner and financial plan PDF
 
 Short and long term goals (foreign trip, home, education, retirement), their cost after inflation, the monthly amount
-needed, priority and time to reach, with checks on emergency money and insurance cover. **Reports** turns it into a
+needed, priority and time to reach, with checks on emergency money and insurance cover. **Family Hub** turns it into a
 formatted PDF covering net worth, cash flow, protection, goals, the savings plan, actions and, if you uploaded a
 statement, a spending review.
 
@@ -155,10 +179,108 @@ statement, a spending review.
 - **Alerts:** pop-ups for bills due within a week and for missed SIPs, with the likely charge.
 - **SMS reminders** a week ahead and on the last date, through Twilio.
 - **What if:** try a salary break, a rent rise or a sudden expense.
-- **Investments:** mutual funds, FD, RD, NPS and shares, with rates, gold and silver trends and general guidance.
+- **Investments:** mutual funds, FD, RD, NPS and shares, with prices, rates and general guidance ([below](#gold-silver-shares-and-fd-rates)).
 - **TaxSaathi:** donation and payment receipts in one place, marked "eligibility needs checking".
 
+### Gold, silver, shares and FD rates
+
 ![Investments](docs/screenshots/investments.png)
+
+Gold, silver, shares, fixed deposits and mutual funds are five animated cards. Tap one for a plain explanation, a
+risk level, what the family holds and a six-month line.
+
+| Figure | Where it comes from | How fresh |
+| --- | --- | --- |
+| Equity: Nifty 50 index | Google Finance, through SerpApi | Once a day, with the date shown |
+| Gold: one unit of Nippon India Gold ETF (GOLDBEES) | Google Finance, through SerpApi | Once a day |
+| Silver: one unit of Nippon India Silver ETF (SILVERBEES) | Google Finance, through SerpApi | Once a day |
+| FD rates, one and three years | A table kept by hand, each row linked to its source | Dated; not every row was read on the bank's own page |
+
+These are not tick-by-tick prices, and an ETF unit is not the jeweller's rate per gram or kilogram. Without
+`SERPAPI_KEY`, or if a fetch has never worked, sample figures are shown and labelled. The holdings themselves are
+sample data.
+
+### Save smarter
+
+One screen with four tabs. Every figure is worked out in code.
+
+| Tab | What it does |
+| --- | --- |
+| **Card points** | Cashback or travel value of each card's points, expiry warnings, perks, annual fee against rewards, the best card for each kind of spending, and what the points would take off the monthly amount for the foreign trip. A card statement can be read by Sarvam Vision into a draft |
+| **Before you buy** | Compares the prices you saw in different stores after card offers, cashback, exchange, delivery and EMI charges, says whether it fits this month's spare money, and can start a goal card to save for it. Screenshots can be read by Sarvam Vision into a draft. **Find prices** searches Google Shopping through SerpApi when `SERPAPI_KEY` is set; without a key it shows made-up listings, labelled as such |
+| **Check first** | Scam signs in a message or screenshot (plain rules, with Sarvam 105B able to add a warning but never to clear one); the real cost of a no-cost EMI including GST and fees; months and interest saved by paying a loan early |
+| **Find savings** | Subscriptions, price rises and avoidable bank charges from your statement; spare money that could earn more; an electricity slab watch |
+| **Keep track** | Yearly expenses split into monthly amounts; return and warranty dates; where to search for unclaimed deposits, PF, insurance and dividends |
+
+Cards, point values, electricity slabs and interest rates are sample figures. The scam check never says a message is safe.
+
+### Before you buy: compare prices, then decide
+
+![Before you buy, with the AI's view](docs/screenshots/before-you-buy.png)
+
+1. **Find prices:** type a product. With `SERPAPI_KEY`, Google Shopping is searched for listed prices from shops such
+   as Amazon and Flipkart, as far as the search returns them. You tick the listings that match.
+2. **Or add your own:** type a price, or add a screenshot for Sarvam Vision to read, and include card offers,
+   cashback, exchange, delivery and EMI.
+3. **Compare:** code works out what each shop really costs and how much choosing well saves.
+4. **Will it fit?** Code checks it against this month's spare money and the effect on a life goal, and can start a
+   goal card to save for it.
+
+Listed prices are what the search returned, not checked prices: confirm on the shop's page. Searches are cached for
+six hours and limited to 20 a day.
+
+### Ask AI for its view
+
+On *Before you buy*, the no-cost EMI check, the loan prepayment check and *Money Decisions*, Sarvam 105B gives a short
+verdict, reasons and one thing to check. It is marked **AI generated**, with a caution that it can be wrong and is not
+financial advice. The facts are computed on the server. A reply is dropped if it brings in a new number, chooses
+differently from the sums, or is more cheerful than the affordability check. These checks cover numbers and the
+choice, not every word. There is no AI verdict on investments.
+
+### Selvam, the helper
+
+Selvam, a gold coin with a leaf sprout, greets the family and keeps them company while the app searches prices,
+reads a document or checks a message. Animation stops for anyone who asks their device to reduce motion.
+
+**What can I do here?** On each screen Selvam offers a few one-tap actions, and Home starts with the one thing to
+do today. A guided tour covers the main screens.
+
+**A look of its own.** Menus, bill tiles, cards and headings use one set of animated drawings in the app's colours,
+rupee coins roll under each page title, and screens open with what they are for. The sample family is the Rama Family.
+**✦ AI** marks the places where a Sarvam model does the work; plain sums are not marked.
+
+### Level Up
+
+![Level Up](docs/screenshots/level-up.png)
+
+Money habits, made for a younger user, in the same theme as the rest of the app:
+
+| Part | What it does |
+| --- | --- |
+| **Money score** | Out of 100 in four parts (bills on time, emergency money, budgets, regular investing), each saying what would raise it. It grows from sprout to money tree |
+| **Streak** | A flame for each day a spend was logged |
+| **Month, wrapped** | Swipeable cards to share; amounts stay out unless chosen |
+| **Saving for** | Goal cards for a phone, a concert or a trip, with "skip 3 food orders" style boosts |
+| **Badges** | Unlocked only by things actually done |
+| **Split a bill** | Splits to the paisa, with a WhatsApp message and UPI link. Names and UPI IDs never leave the browser |
+
+Casual lines appear in English, Tanglish or Hinglish.
+
+### Money Twin (digital twin)
+
+![Money Twin](docs/screenshots/money-twin.png)
+
+On **Money Decisions**, the household's money is projected month by month for three years, with and without life
+changes: a car, a job break, a salary rise, a new baby, or paying extra on a loan. It shows when money would get
+tight and how far each goal moves. Ask in your own words ("What if we buy an 8 lakh car next June?"): Sarvam 105B
+turns the question into an event, you confirm it, and code does the projection. It is a projection from stated
+assumptions, not a forecast.
+
+### Family Hub
+
+Tap a face to see who spent what; what one person spends on their own stays theirs. A slider tries a fair split of
+home costs, the money plan PDF and the bills sheet download from here, and a family update can be shared, without
+amounts unless chosen.
 
 ### One family app, eleven languages
 
@@ -241,6 +363,11 @@ flowchart TB
 | Search transactions | | | | | | | | ✓ |
 | Bank statement (PDF or photo) | ✓ | | | | | | | |
 | Screens in your language | | | | | ✓ | | | |
+| Hear today's summary | | | | ✓ | ✓ | | | |
+| Ask AI for its view | | ✓ | | | ✓ | | | |
+| Money Twin question in your words | | ✓ | | | | | | |
+| Price, card or message screenshot | ✓ | | | | | | | |
+| Scam check | | ✓ | | | | | | |
 
 ### Sarvam Document AI (Vision): paper to structured data
 
@@ -257,7 +384,7 @@ The person then confirms the fields; a missing one is filled in by hand.
 
 ### Sarvam 105B: plan, fetch, write, review
 
-105B does five different jobs, each with its own short prompt, editable and versioned in the admin console:
+105B does several different jobs, each with its own short prompt, editable and versioned in the admin console:
 
 | Job | What it gets | What it returns |
 | --- | --- | --- |
@@ -266,6 +393,9 @@ The person then confirms the fields; a missing one is filled in by hand.
 | Writer | Records from the tools, and the reply language | The answer, citing record ids |
 | Critic | Records, question and draft | Accept, or one reason to rewrite |
 | Expense reader | A spoken or typed note | Amount, shop and category |
+| Twin reader | A "what if" question | A life event, for the person to confirm |
+| Scam reader | A message with long numbers hidden | Extra warning signs, never an all-clear |
+| Verdict | Figures computed by code | A labelled opinion that must agree with them |
 
 It is never asked to do money arithmetic. Days left, discounted prices, break-even returns, safe-to-save amounts and
 goal timelines are computed in Python and handed to it as facts.
@@ -537,7 +667,8 @@ backend/app/
   guardrails.py     input and output checks
   resilience.py     timeouts, retries, circuit breakers
   fallback.py       answers without the model
-  calc, coach, planner, statement, money, invest, report   money rules (plain code)
+  calc, coach, planner, statement, money, invest, smart, vibe, report   money rules (plain code)
+  prices.py, quotes.py   SerpApi price search and daily market prices
   auth, settings, trace, logs                               operations
   features/         one module per area of the API, loaded automatically
 backend/tests/      tests; Sarvam is replaced, so they use no credit
@@ -558,15 +689,18 @@ Interactive documentation is at `/docs`.
 | Languages | `POST /api/translate` |
 | Documents | `GET /api/documents`, `POST /api/documents`, `/documents/stream`, `/documents/{id}/confirm` |
 | Bills and savings | `/api/home`, `/api/obligations/{id}`, `/api/opportunities/{id}`, `/api/decisions/compare` |
+| Save smarter | `/api/smart`, `/smart/cards`, `/smart/scam`, `/smart/emi`, `/smart/prepay`, `/smart/power`, `/smart/pot`, `/smart/warranties`, `/smart/forgotten/{id}`, `/smart/offers`, `/smart/offers/find`, `/smart/offers/read` |
+| Level Up, summary and AI view | `/api/vibe`, `/vibe/wants`, `/api/briefing`, `/api/verdict` |
 | Money | `/api/transactions`, `/spending`, `/budgets`, `/expenses`, `/expenses/read`, `/expenses/hear`, `/transactions/search`, `/expenses/photo`, `/statement` |
-| Planning | `/api/plan`, `/plan/goals`, `/plan/profile`, `/report/plan.pdf`, `/safe-to-save`, `/what-if`, `/nudges` |
+| Planning | `/api/plan`, `/plan/goals`, `/plan/profile`, `/report/plan.pdf`, `/safe-to-save`, `/twin`, `/twin/read`, `/what-if`, `/nudges` |
 | Reminders | `/api/reminders`, `/reminders/subscribe`, `/reminders/send`, `/reminders/run` |
 | Other | `/api/investments`, `/tax`, `/family`, `/goals`, `/reset`, `/health`, `/api/admin/*` |
 
 ## Run locally
 
 You need Python 3.12, Node 22 and a [Sarvam API key](https://dashboard.sarvam.ai/). Copy `.env.example` to `.env`
-and set `SARVAM_API_KEY`. For `/admin`, also set `ADMIN_PASSWORD` (at least 10 characters) and log in as `admin`.
+and set `SARVAM_API_KEY`. For live price search and market prices, also set `SERPAPI_KEY` from
+[SerpApi](https://serpapi.com/) (optional; the free plan is small). For `/admin`, also set `ADMIN_PASSWORD` (at least 10 characters) and log in as `admin`.
 
 ```bash
 cd frontend && npm install && npm run build && cd ../backend
@@ -591,6 +725,7 @@ New → Blueprint → this repository ([render.yaml](render.yaml)), then enter:
 | --- | --- |
 | `SARVAM_API_KEY` | Your Sarvam key |
 | `ADMIN_PASSWORD` | At least 10 characters |
+| `SERPAPI_KEY` | Optional: live price search, and daily Nifty, gold and silver ETF prices |
 | `VIEWER_PASSWORD` | Optional login without the admin console, at least 10 characters |
 | `DEMO_LOGINS` | `false`. `true` shows both passwords on the sign-in page to anyone |
 | `DATABASE_URL` | Optional Postgres (Neon and Supabase have free plans). Empty uses a temporary file |
@@ -607,18 +742,22 @@ texted; without Twilio the message is shown as a preview.
 ## Data and limits
 
 - The household, salary, bills, transactions, goals, family members and investments are sample data.
-- FD rates and price trends are sample figures unless `MARKET_DATA_URL` is set.
+- "Hear today's summary" on Home reads out the next bill, money available, a missed SIP and one saving. Code picks the facts; Sarvam translates and speaks them.
+- "Ask AI for its view" (Before you buy, EMI, loan and fee comparisons) is an AI-generated opinion on figures the code worked out. It is dropped if it adds a number or goes against the sums, and is labelled as not advice.
+- With `SERPAPI_KEY`, Nifty 50, gold ETF and silver ETF prices come from Google Finance through SerpApi, fetched at most once a day (3 searches). Gold and silver are ETF unit prices, not jewellers' rates. Without a key they are samples.
+- FD rates are a table in `backend/app/invest.py`, updated by hand. Each row links to its source; not every row was read on the bank's own page. `MARKET_DATA_URL` replaces both.
 - There is no bank connection, payment or investment. Selvam cannot move money.
 - Guidance and nudges are general information, not advice from a SEBI-registered adviser.
 - Goal returns (6.5%, 9%, 11%) and inflation rates are assumptions, not forecasts.
 - Statement reading has been tried on the bundled samples, not on every bank's layout.
 - Tax receipts are organised, never judged eligible.
 - Languages other than English and the handwritten Tamil are machine translated, so wording can be uneven.
-- "Today" is fixed at 24 December 2026 (`DEMO_TODAY`) so that due dates stay meaningful.
+- "Today" is the real date in India. The sample household's dates move forward with it; set `DEMO_TODAY` to pin a day. The sample document images keep their printed dates.
 - The files in `samples/` are synthetic. **Do not upload real financial documents to this public site.**
 
 ## Credits
 
 Built with [Sarvam AI](https://www.sarvam.ai/), React, Vite, FastAPI, LangGraph and DeepEval. The design system in
-`components/` was prepared before the app code. Icons are [Lucide](https://lucide.dev/) (ISC). Fonts are Manrope and
+`components/` was prepared before the app code. The animated drawings are our own; small control icons are [Lucide](https://lucide.dev/) (ISC). Market and shopping
+results come through [SerpApi](https://serpapi.com/). Fonts are Manrope and
 Noto Sans Tamil (SIL Open Font License).

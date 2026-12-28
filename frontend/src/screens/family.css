@@ -1,0 +1,27 @@
+.faces { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 8px; }
+.face { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; border: 2px solid var(--border); border-radius: 18px; background: var(--card); color: var(--ink); font: 700 14px/20px var(--font-sans); cursor: pointer; transition: transform .15s, border-color .15s; }
+.face:hover { transform: translateY(-3px); border-color: var(--green); }
+.face[aria-pressed="true"] { border-color: var(--emerald); background: var(--green-tint); }
+.face > span { font-size: 34px; line-height: 42px; }
+.face[aria-pressed="true"] > span { animation: face-hop .5s ease-out; }
+.face small { font-weight: 600; color: var(--ink-secondary); }
+.person { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; animation: face-in .3s ease-out; }
+.person h3, .person p { margin: 0; }
+.person-lock { width: 92px; text-align: center; font-size: 46px; }
+.slide { width: 100%; height: 36px; accent-color: var(--green); cursor: grab; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sides > div { display: flex; flex-direction: column; align-items: center; padding: 14px 6px; border-radius: 16px; background: var(--green-tint); }
+.sides span { font-size: 30px; }
+.sides strong { font-size: 26px; line-height: 32px; font-variant-numeric: tabular-nums; }
+.takes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.take { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px; border: 1px solid var(--border); border-radius: 20px; background: var(--card); box-shadow: var(--shadow-card); color: var(--ink); text-align: left; text-decoration: none; font: 400 14px/20px var(--font-sans); cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.take:hover { transform: translateY(-4px); box-shadow: var(--shadow-overlay); }
+.take strong { font-size: 19px; line-height: 26px; }
+.take-art { font-size: 40px; line-height: 48px; transition: transform .2s; }
+.take:hover .take-art { transform: rotate(-8deg) scale(1.15); }
+.take-go { margin-top: auto; padding-top: 6px; font-weight: 700; color: var(--green-deep); }
+.take.main { background: var(--emerald); border-color: var(--emerald); color: var(--on-green); }
+.take.main .take-go { color: var(--gold); }
+@keyframes face-hop { 40% { transform: translateY(-8px) scale(1.12); } }
+@keyframes face-in { from { opacity: 0; transform: translateY(8px); } }
+.sv-card p.sms { padding: 12px 16px; color: var(--ink); }

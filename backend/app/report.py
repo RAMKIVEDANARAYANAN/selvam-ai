@@ -136,7 +136,7 @@ def build(plan: dict, statement: dict | None) -> bytes:
     pdf.rect(16, 92, 40, 1.4, style="F")
     for y, size, style, color, text in (
             (58, 13, "B", GOLD, "SELVAM AI"), (72, 30, "B", (255, 255, 255), "Family Financial Plan"),
-            (100, 13, "", (255, 255, 255), "Sample family"),
+            (100, 13, "", (255, 255, 255), "Rama Family"),
             (108, 10, "", (200, 214, 208), f"Prepared on {long_date(config.DEMO_TODAY)}"),
             (250, 8.5, "", (200, 214, 208), "A prototype report built from sample data and the goals entered in the app."),
             (256, 8.5, "", (200, 214, 208), "It is general planning information, not advice from a SEBI-registered investment adviser.")):

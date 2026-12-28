@@ -12,7 +12,7 @@ SPEC = {
     "model": ("sarvam-105b", str, None, None, "Model"),
     "temperature": (0.2, float, 0, 1, "Temperature"),
     "max_tokens": (1000, int, 100, 4000, "Longest reply (tokens)"),
-    "per_minute": (int(os.getenv("AI_PER_MINUTE", "8")), int, 1, 1000, "AI requests per visitor per minute"),
+    "per_minute": (int(os.getenv("AI_PER_MINUTE", "20")), int, 1, 1000, "AI requests per visitor per minute"),
     "per_day": (int(os.getenv("AI_PER_DAY", "500")), int, 1, 100000, "AI requests per day, all visitors"),
     "guardrails": (True, bool, None, None, "Guardrails"),
     "planner": (True, bool, None, None, "Planner for complex questions"),

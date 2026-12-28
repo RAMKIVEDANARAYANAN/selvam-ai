@@ -47,6 +47,13 @@ def extract_statement(name: str, data: bytes, mime: str) -> list[dict]:
     return result.get("transactions") or []
 
 
+def extract_as(name: str, data: bytes, mime: str, schema: dict) -> dict:
+    """Reads a picture or PDF into the fields named by the schema."""
+    result = resilience.call("vision", lambda: _extract(name, data, mime, schema))
+    trace.charge("sarvam-vision", settings.get("price_vision"))
+    return result
+
+
 def extract(name: str, data: bytes, mime: str) -> dict:
     result = resilience.call("vision", lambda: _extract(name, data, mime))
     trace.charge("sarvam-vision", settings.get("price_vision"))
@@ -90,6 +97,12 @@ def translate(text: str, language: str) -> str:
     return resilience.call("translate", lambda: _client("translate").text.translate(
         input=text, source_language_code="en-IN", target_language_code=language, model="mayura:v1",
         mode="modern-colloquial", numerals_format="international")).translated_text.strip()
+
+
+def to_english(text: str, language: str) -> str:
+    return resilience.call("translate", lambda: _client("translate").text.translate(
+        input=text, source_language_code=language, target_language_code="en-IN", model="mayura:v1",
+        numerals_format="international")).translated_text.strip()
 
 
 def dictate(data: bytes, mime: str) -> str:

@@ -1,6 +1,7 @@
+import { Art } from "./art";
 import { useEffect, useState } from "react";
 import { useApi } from "./api";
-import { Button, Icon } from "./ds";
+import { Button } from "./ds";
 import { fmtDate, inr, words } from "./ui";
 
 type Lang = "en" | "ta";
@@ -32,15 +33,15 @@ export function Popup({ lang, go }: { lang: Lang; go: (to: string) => void }) {
     return () => removeEventListener("keydown", onKey);
   }, []);
   if (!open || !data) return null;
-  const { bills, sips } = data.reminders;
-  const due = !stage && bills.length + sips.length > 0;
+  const { bills, sips, smart = [] } = data.reminders;
+  const due = !stage && bills.length + sips.length + smart.length > 0;
   const nudge = data.nudges[0];
   const lastDay = (days: number) => days === 0 ? t("Last date is today", "இன்றே கடைசி நாள்")
     : days === 1 ? t("Last date is tomorrow", "நாளை கடைசி நாள்") : t(`${days} days left`, `${days} நாள் உள்ளது`);
   return (
     <div className="popup sv-card" data-kind={due ? "due" : "nudge"} role="dialog" aria-label={due ? t("Payment reminder", "கட்டண நினைவூட்டல்") : t("Saving nudge", "சேமிப்பு நினைவூட்டல்")}>
       <button type="button" className="popup-close" aria-label={t("Close", "மூடு")} onClick={() => close()}>×</button>
-      <div className="row"><Icon name={due ? "bell" : "sparkles"} size={20} />
+      <div className="row"><Art name={due ? "bell" : "sparkles"} size={32} />
         <h2>{due ? t("Do not miss these", "இவற்றைத் தவறவிடாதீர்கள்") : pick(nudge.title, lang)}</h2></div>
       {due ? <>
         <ul className="popup-list">
@@ -49,6 +50,7 @@ export function Popup({ lang, go }: { lang: Lang; go: (to: string) => void }) {
             <span>{t("Pay by", "கடைசி நாள்")} {fmtDate(b.due)} · {lastDay(b.days)}{b.late_fee ? ` · ${inr(b.late_fee)} ${t("late fee after", "தாமதக் கட்டணம்")}` : ""}</span>
           </li>)}
           {sips.map((s: any) => <li key={s.name} className="urgent"><strong>{s.title}</strong><span>{s.text}</span></li>)}
+          {smart.map((s: any) => <li key={s.id}><strong>{s.title}</strong><span>{s.text}</span></li>)}
         </ul>
         <div className="row"><Button onClick={() => close(bills.length ? "obligations" : "investments")}>{t("See and pay", "பார்")}</Button>
           <Button variant="quiet" onClick={() => close()}>{t("Later", "பிறகு")}</Button></div>
@@ -68,7 +70,7 @@ export function SafeStrip({ lang, go }: { lang: Lang; go: (to: string) => void }
   if (!data) return null;
   return (
     <div className="sv-card safe-strip">
-      <Icon name="piggy-bank" size={22} />
+      <Art name="piggy-bank" size={38} />
       <span className="step-text"><strong>{t("Safe to save this month", "இந்த மாதம் பாதுகாப்பாக சேமிக்கலாம்")}: {inr(data.safe)}</strong>
         <span className="note">{t("Got ₹100? A chai and idli's worth can start today.", "₹100 இருக்கா? இன்றே தொடங்கலாம்.")}</span></span>
       <Button variant="secondary" onClick={() => go("save")}>{t("Show me", "காட்டு")}</Button>

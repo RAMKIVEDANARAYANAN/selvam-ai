@@ -1,3 +1,5 @@
+import { Art } from "../art";
+import { Go, goalIcon, Intro } from "../play";
 import { useState, type FormEvent } from "react";
 import { api, useApi, type ScreenProps } from "../api";
 import { Button, MetricCard, TextField } from "../ds";
@@ -33,6 +35,10 @@ export default function Goals({ lang, go }: ScreenProps) {
     <Page title={t("Life goals", "வாழ்க்கை இலக்குகள்")} lang={lang}>
       <Status error={loaded.error} data={loaded.data} />
       {d && <>
+        <Intro mood={d.short ? "think" : "happy"}
+          title={d.short ? t(`We are ${inr(d.short)} short each month.`, `மாதம் ${inr(d.short)} குறைகிறது.`) : t("Every dream has a date here.", "ஒவ்வொரு கனவுக்கும் ஒரு தேதி.")}
+          text={t("Tell me what you are saving for. I work out how much to put aside each month and when you will get there.", "எதற்குச் சேமிக்கிறீர்கள் என்று சொல்லுங்கள்.")}>
+          <Go onClick={() => setForm({ ...EMPTY })}>{t("Add a dream", "கனவைச் சேர்")}</Go></Intro>
         <div className="g3">
           <MetricCard lang={lang} label={t("Free for goals each month", "இலக்குகளுக்கு மாதம்")} value={d.flow.investible} note={`${t("From", "ஆதாரம்")} ${d.flow.basis}`} />
           <MetricCard lang={lang} label={t("Goals need each month", "மாதம் தேவை")} value={d.needed} note={t("At the starting amounts", "ஆரம்ப தொகை")} />
@@ -41,14 +47,14 @@ export default function Goals({ lang, go }: ScreenProps) {
         <section className="sv-card stack">
           <h2>{t("Your timeline", "காலவரிசை")}</h2>
           {d.goals.map((g: any) => <div key={g.id} className="timeline">
-            <span>{g.name}</span>
+            <span><Art name={goalIcon(g.name)} /> {g.name}</span>
             <i><b className={g.on_track ? "" : "late"} style={{ width: `${Math.max(3, 100 * Math.min(1, (g.months_to_reach ?? longest * 12) / 12 / longest))}%` }} /></i>
             <span>{span(g.months_to_reach, t)}</span>
           </div>)}
         </section>
         <div className="row">
           <Button icon="plus" onClick={() => setForm({ ...EMPTY })}>{t("Add a goal", "இலக்கு சேர்")}</Button>
-          <Button variant="secondary" onClick={() => go("reports")}>{t("Get the full plan as PDF", "முழு திட்டம் PDF")}</Button>
+          <Button variant="secondary" onClick={() => go("family/reports")}>{t("Get the full plan as PDF", "முழு திட்டம் PDF")}</Button>
         </div>
         {problem && <p className="note error" role="alert">{problem}</p>}
         {form && <form className="sv-card stack" onSubmit={submit} aria-label={t("Goal", "இலக்கு")}>
@@ -65,7 +71,7 @@ export default function Goals({ lang, go }: ScreenProps) {
         </form>}
         <div className="g2">
           {d.goals.map((g: any) => <article key={g.id} className="sv-card stack goal">
-            <div className="row"><h3>{g.name}</h3><span className={`chip ${g.on_track ? "good" : "bad"}`}>{g.on_track ? t("On track", "சரியான பாதை") : t("Short", "பற்றாக்குறை")}</span></div>
+            <div className="row"><h3><span aria-hidden="true"><Art name={goalIcon(g.name)} size={34} /> </span>{g.name}</h3><span className={`chip ${g.on_track ? "good" : "bad"}`}>{g.on_track ? t("On track", "சரியான பாதை") : t("Short", "பற்றாக்குறை")}</span></div>
             <p className="note">{g.term} · {t("priority", "முன்னுரிமை")} {g.priority}</p>
             <div className="goal-bar" role="img" aria-label={`${g.progress}%`}><i style={{ width: `${g.progress}%` }} /></div>
             <dl className="safe-lines">

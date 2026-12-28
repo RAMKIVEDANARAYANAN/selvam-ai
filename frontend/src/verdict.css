@@ -1,0 +1,10 @@
+.verdict { display: flex; flex-direction: column; gap: 8px; }
+.verdict-ask { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 16px; border: 2px solid var(--green); border-radius: 16px; background: var(--green-tint); color: var(--emerald); font: 600 15px/20px var(--font-sans); cursor: pointer; }
+.verdict-card { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 2px solid var(--green); border-radius: 18px; background: var(--card); animation: asset-in .3s ease-out; }
+.verdict-card.think, .verdict-card.wait { border-color: var(--gold); }
+.verdict-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.verdict-head > strong { font-size: 20px; }
+.verdict-head .ai-tag { align-self: center; margin-left: auto; }
+.verdict-card p, .verdict-card ul { margin: 0 0 6px; }
+.verdict-card ul { padding-left: 18px; }
+.verdict-caution { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 12px; background: var(--gold-tint); font-size: 12px; line-height: 17px; }

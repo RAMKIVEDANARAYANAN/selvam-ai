@@ -1,3 +1,5 @@
+import { Art } from "../art";
+import { Intro, SavingPath } from "../play";
 import { useEffect, useRef, useState } from "react";
 import { api, useApi, type ScreenProps } from "../api";
 import { ActionTimeline, ApprovalPanel, Button, MetricCard, OpportunityCard, Tabs } from "../ds";
@@ -15,7 +17,8 @@ export default function Save({ lang, go }: ScreenProps) {
   const [tab, setTab] = useState("all");
   const [openId, setOpen] = useState<number>();
   const t = words(lang);
-  const potential = useCountUp(home.data?.potential ?? 0);
+  const monthly = home.data?.potential_monthly ?? 0;
+  const potential = useCountUp((home.data?.potential || monthly) ?? 0);
   const verified = useCountUp(home.data?.verified ?? 0);
   const all: any[] = home.data?.opportunities ?? [];
   const shown = tab === "all" ? all : all.filter((o) => o.state === tab);
@@ -23,11 +26,21 @@ export default function Save({ lang, go }: ScreenProps) {
     <Page title={lang === "ta" ? "சேமிப்பு" : "Save more"} lang={lang}>
       <Status error={home.error} data={home.data} />
       {home.data && <>
+        <Intro mood={home.data.verified ? "happy" : "search"}
+          title={home.data.verified ? t(`${inr(home.data.verified)} saved, with proof.`, `${inr(home.data.verified)} சேமித்தாயிற்று.`) : t("Let's find your first saving.", "முதல் சேமிப்பைக் கண்டுபிடிப்போம்.")}
+          text={t("I look for money you could keep. It only counts once a receipt proves it. Tap a step to see what is there.", "ரசீது நிரூபித்தால்தான் சேமிப்பு கணக்கில் வரும்.")} />
+        <SavingPath items={all} tab={tab} t={t} pick={setTab} />
         <div className="g2" data-tour="savings">
-          <MetricCard label={t("Potential savings", "சேமிக்க முடியும்")} value={potential} state="potential" note={t("One-time only", "ஒருமுறை சேமிப்பு மட்டும்")} lang={lang} />
+          <MetricCard label={t("Potential savings", "சேமிக்க முடியும்")} value={potential} state="potential" note={!monthly ? t("One-time only", "ஒருமுறை சேமிப்பு மட்டும்") : home.data.potential ? t(`One time, plus ${inr(monthly)} each month`, `ஒருமுறை; மேலும் மாதம் ${inr(monthly)}`) : t("Each month", "ஒவ்வொரு மாதமும்")} lang={lang} />
           <MetricCard label={t("Verified savings", "உறுதியான சேமிப்பு")} value={verified} state="verified" evidence={t("Proof on file", "ஆதாரம் உள்ளது")} lang={lang} />
         </div>
         <SafeToSave lang={lang} />
+        <div className="sv-card safe-strip">
+          <Art name="sparkles" size={34} />
+          <span className="step-text"><strong>{t("Save smarter", "புத்திசாலி சேமிப்பு")}</strong>
+            <span className="note">{t("Card points, scam and EMI checks, loan prepayment and more.", "Card points, மோசடி சோதனை, EMI, கடன் மற்றும் பல.")}</span></span>
+          <Button variant="secondary" onClick={() => go("smart")}>{t("Open", "திற")}</Button>
+        </div>
         <Tabs label="Savings by state" value={tab} onChange={setTab}
           items={[{ id: "all", label: t("All", "அனைத்தும்"), count: all.length }, ...STATES.map((s) => ({ id: s, label: t(NAMES[s], NAMES_TA[s]), count: all.filter((o) => o.state === s).length }))]} />
         {openId && <Action key={openId} lang={lang} id={openId} go={go} onChange={home.reload} />}

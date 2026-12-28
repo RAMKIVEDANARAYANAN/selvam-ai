@@ -1,7 +1,10 @@
+import { AiTag } from "./ai";
+import { Working } from "./mascot";
 import { useRef, useState, type FormEvent } from "react";
 import { api } from "./api";
 import { Button, IconButton, TextField } from "./ds";
 import { inr, words } from "./ui";
+import { Listening, useVoice } from "./voice";
 
 type Draft = { amount: number | null; merchant: string; category: string; date: string; note: string };
 
@@ -12,9 +15,7 @@ export function AddExpense({ lang, categories, onSaved }: { lang: "en" | "ta"; c
   const [draft, setDraft] = useState<Draft>();
   const [source, setSource] = useState("typing");
   const [busy, setBusy] = useState("");
-  const [recording, setRecording] = useState(false);
   const [message, setMessage] = useState("");
-  const recorder = useRef<MediaRecorder>();
   const photo = useRef<HTMLInputElement>(null);
 
   const work = async (label: string, job: () => Promise<void>) => {
@@ -27,33 +28,17 @@ export function AddExpense({ lang, categories, onSaved }: { lang: "en" | "ta"; c
     setDraft(await api("/expenses/read", { text: note.slice(0, 300) }));
   });
 
-  async function record() {
-    if (recording) { recorder.current?.stop(); return; }
-    setMessage("");
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const chunks: Blob[] = [];
-      const r = new MediaRecorder(stream);
-      r.ondataavailable = (e) => chunks.push(e.data);
-      r.onstop = () => {
-        clearTimeout(limit);
-        stream.getTracks().forEach((x) => x.stop());
-        setRecording(false);
-        const form = new FormData();
-        form.append("file", new Blob(chunks, { type: r.mimeType }), r.mimeType.includes("mp4") ? "expense.mp4" : "expense.webm");
-        work(t("Listening…", "கேட்கிறது…"), async () => {
-          const found = await api("/expenses/hear", form);
-          setText(found.heard);
-          setSource("voice");
-          setDraft(found);
-        });
-      };
-      const limit = setTimeout(() => r.state === "recording" && r.stop(), 15000);
-      recorder.current = r;
-      r.start();
-      setRecording(true);
-    } catch { setMessage(t("The microphone is not available. Please type it.", "மைக் இல்லை. தட்டச்சு செய்யுங்கள்.")); }
-  }
+  const voice = useVoice((clip, name) => {
+    const form = new FormData();
+    form.append("file", clip, name);
+    work(t("Listening…", "கேட்கிறது…"), async () => {
+      const found = await api("/expenses/hear", form);
+      setText(found.heard);
+      setSource("voice");
+      setDraft(found);
+    });
+  }, (problem) => setMessage(problem === "denied" ? t("The microphone is not available. Please type it.", "மைக் இல்லை. தட்டச்சு செய்யுங்கள்.")
+    : t("Nothing was heard. Tap the microphone and try again.", "எதுவும் கேட்கவில்லை. மீண்டும் முயலுங்கள்.")));
 
   const snap = (file: File) => work(t("Sarvam Vision is reading the receipt…", "ரசீதைப் படிக்கிறது…"), async () => {
     const form = new FormData();
@@ -78,16 +63,19 @@ export function AddExpense({ lang, categories, onSaved }: { lang: "en" | "ta"; c
   return (
     <section className="sv-card stack" data-tour="expense">
       <h2>{t("Add an expense", "செலவைச் சேர்")}</h2>
+      <AiTag>{t("AI hears, reads and sorts it", "AI கேட்டு, படித்து, வகைப்படுத்தும்")}</AiTag>
+      {voice.listening && <Listening level={voice.level} onDone={voice.done} onCancel={voice.cancel}
+        words={[t("Listening… just pause when you finish", "கேட்கிறது… முடிந்ததும் நிறுத்துங்கள்"), t("Cancel", "ரத்து"), t("Done", "முடிந்தது")]} />}
       <form className="expense-bar" onSubmit={(e) => { e.preventDefault(); if (text.trim()) read(text, "typing"); }}>
         <input aria-label={t("Expense note", "செலவுக் குறிப்பு")} value={text} maxLength={300} onChange={(e) => setText(e.target.value)}
-          placeholder={recording ? t("Listening… tap the square to stop", "கேட்கிறது…") : "டீக்கு 100 ரூபாய்  ·  petrol 500"} />
-        <IconButton icon={recording ? "square" : "mic"} label={recording ? "Stop" : "Say it"} onClick={record} />
+          placeholder="டீக்கு 100 ரூபாய்  ·  petrol 500" />
+        <IconButton icon="mic" label="Say it" onClick={() => { setMessage(""); voice.start(); }} />
         <IconButton icon="upload" label="Photo of a receipt" onClick={() => photo.current?.click()} />
         <button className="sv-btn sv-btn-primary" type="submit" disabled={!text.trim() || !!busy}>{t("Add", "சேர்")}</button>
         <input ref={photo} type="file" accept="image/png,image/jpeg,application/pdf" hidden aria-label="Receipt file"
           onChange={(e) => { const f = e.target.files?.[0]; if (f) snap(f); e.target.value = ""; }} />
       </form>
-      {busy && <p className="note" role="status">{busy}</p>}
+      {busy && <Working key={busy} mood="think" lines={[busy]} />}
       {draft && <form className="stack confirm-expense" onSubmit={confirmIt} aria-label={t("Check the expense", "சரிபார்")}>
         <strong>{t("Check and confirm", "சரிபார்த்து உறுதி செய்யுங்கள்")}</strong>
         {draft.note && <p className="note">{draft.note}</p>}

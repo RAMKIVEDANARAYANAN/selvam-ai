@@ -10,6 +10,9 @@ from app import agents, auth, config, limits, resilience, settings
 def fresh(monkeypatch):
     """No test spends Sarvam credit, and limits and breakers do not carry over between tests."""
     monkeypatch.setattr(config, "SARVAM_API_KEY", "")
+    monkeypatch.setattr(config, "SERPAPI_KEY", "")
+    monkeypatch.setattr(config, "MARKET_DATA_URL", "")
+    monkeypatch.setenv("DEMO_TODAY", "2026-12-24")  # the date the expected figures were worked out for
     limits._recent.clear()
     limits._translated.clear()
     resilience.reset()

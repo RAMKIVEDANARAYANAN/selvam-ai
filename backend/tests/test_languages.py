@@ -23,3 +23,11 @@ def test_typed_script_decides_the_reply_language():
     assert language_of("पुढचे बिल कोणते?", "mr") == "mr"
     assert language_of("What is due?", "te") == "te"
     assert language_of("What is due?", "en") == "en"
+
+
+def test_other_languages_are_asked_in_english(monkeypatch):
+    from app.features.ask import in_english
+    monkeypatch.setattr(sarvam, "to_english", lambda text, code: f"{code}: what is due")
+    assert in_english("इस हफ्ते क्या भरना है?", "hi") == "hi-IN: what is due"
+    assert in_english("இந்த வாரம் என்ன?", "ta") == "இந்த வாரம் என்ன?"
+    assert in_english("what is due", "hi") == "what is due"

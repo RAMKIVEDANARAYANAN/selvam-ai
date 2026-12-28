@@ -91,14 +91,15 @@ def records(sid):
     market = invest.market()
     total = invest.summary()
     out["holdings"] = [{"id": "H0", "name": "All investments", **total}] + [
-        {"id": f"H{i}", **h} for i, h in enumerate(invest.HOLDINGS, 1)]
+        {"id": f"H{i}", **h} for i, h in enumerate(invest.holdings(), 1)]
     out["sips"] = [{"id": f"P{i}", **s, "next": spoken_date(s["next"]),
                     **({"missed_on": spoken_date(s["missed_on"])} if "missed_on" in s else {})}
-                   for i, s in enumerate(invest.SIPS, 1)]
-    out["market"] = [{"id": f"M{i}", "sample": market["sample"], "as_of": spoken_date(market["as_of"]), **row}
+                   for i, s in enumerate(invest.sips(), 1)]
+    out["market"] = [{"id": f"M{i}", "sample": market["fd_sample"], "as_of": spoken_date(market["fd_as_of"]),
+                      **{k: row[k] for k in ("bank", "one_year", "three_years")}}
                      for i, row in enumerate(market["fd_rates"], 1)]
     out["market"] += [{"id": f"M{len(out['market']) + i}", "name": t["name"], "latest": t["values"][-1], "month_before": t["values"][-2],
-                       "sample": market["sample"]} for i, t in enumerate(market["trends"], 1)]
+                       "sample": market["sample"], "as_of": spoken_date(market["as_of"])} for i, t in enumerate(market["trends"], 1)]
     out["guidance"] = [{"id": f"G{i}", **g} for i, g in enumerate(invest.guidance(), 1)]
     safe = coach.safe_to_save(sid)
     out["safe_to_save"] = [{"id": "A1", "monthly_salary": safe["income"], "safe_to_save_this_month": safe["safe"],
@@ -173,6 +174,18 @@ class Question(BaseModel):
     lang: str = Field("en", max_length=5)
 
 
+def in_english(question: str, lang: str) -> str:
+    """The topic checks and the agents work best in English, so other languages are put into English first.
+    Tamil and Tanglish are understood as they are."""
+    if lang in ("en", "ta") or question.isascii():
+        return question
+    try:
+        return sarvam.to_english(question, translate.LANGUAGES[lang][1]) or question
+    except Exception:
+        log.exception("The question could not be translated")
+        return question
+
+
 def answer_question(question: str, sid: str, listener=None, chosen: str = "en") -> dict:
     lang = language_of(question, chosen)
     # Tamil and Tanglish are written by the model itself; other languages are translated from English.
@@ -182,7 +195,7 @@ def answer_question(question: str, sid: str, listener=None, chosen: str = "en") 
         wanted = reply_language("\u0B85")
     with trace.start("ask", sid, question, listener) as t:
         data, cards = records(sid)
-        result = agents.run(question, sid, data, wanted, SYSTEM)
+        result = agents.run(in_english(question, lang), sid, data, wanted, SYSTEM)
         answer = clean(result["answer"], cards) if result["answer"] else ""
         if answer and not direct and lang != "en":
             answer = translate.one(answer, lang) or answer

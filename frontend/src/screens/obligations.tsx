@@ -1,3 +1,4 @@
+import { BillRoad, by, Go, Intro, nextBill } from "../play";
 import { useState } from "react";
 import { api, useApi, type ScreenProps } from "../api";
 import { Button, CalendarMonth, DocumentCard, ObligationCard, Tabs, TextField } from "../ds";
@@ -10,19 +11,32 @@ export default function Obligations({ lang, param, go }: ScreenProps) {
 function List({ lang, go }: Omit<ScreenProps, "param">) {
   const { data, error } = useApi("/home");
   const [tab, setTab] = useState("due");
-  const [month, setMonth] = useState("2027-01");
+  const [picked, setMonth] = useState<string>();
   const all: any[] = data?.obligations ?? [];
   const due = all.filter((o) => o.status !== "verified");
   const paid = all.filter((o) => o.status === "verified");
+  // This month and the next, counted from today.
+  const [y, m] = (data?.today ?? new Date().toISOString()).slice(0, 7).split("-").map(Number);
+  const months = [0, 1].map((n) => `${y + Math.floor((m - 1 + n) / 12)}-${String(((m - 1 + n) % 12) + 1).padStart(2, "0")}`);
+  const month = picked ?? months[0];
   return (
     <Page title={lang === "ta" ? "கட்டணங்கள்" : "My obligations"} lang={lang}>
       <Status error={error} data={data} />
       {data && <>
+        {(() => {
+          const t = words(lang), next = nextBill(all, data.today);
+          return next
+            ? <Intro mood="search" title={t(`Next up: ${next.title}, ${inr(next.amount)}`, `அடுத்தது: ${next.title}, ${inr(next.amount)}`)}
+              text={t(`Due ${by(next.due)}.${next.lateFee ? ` Miss it and pay ${inr(next.lateFee)} extra.` : ""} I keep every date so you don't have to.`, `கடைசி நாள் ${by(next.due)}.`)}>
+              <Go onClick={() => go(`obligations/${next.id}`)}>{t("Get it ready", "பார்")}</Go></Intro>
+            : <Intro mood="happy" title={t("Nothing waiting. Nice!", "நிலுவை இல்லை!")} text={t("Snap your next bill and I will remember the date.", "அடுத்த பில்லைச் சேருங்கள்.")} />;
+        })()}
+        <BillRoad bills={all} today={data.today} t={words(lang)} open={(id) => go(`obligations/${id}`)} />
         <Tabs label="Bills" value={tab} onChange={setTab} items={[{ id: "due", label: words(lang)("To pay", "கட்ட வேண்டியவை"), count: due.length }, { id: "paid", label: words(lang)("Verified", "உறுதி"), count: paid.length }, { id: "calendar", label: words(lang)("Calendar", "நாட்காட்டி") }]} />
         <div className="row"><Button icon="upload" onClick={() => go("documents")}>{words(lang)("Add obligation", "கட்டணம் சேர்")}</Button></div>
         {tab === "calendar" ? <>
           <div className="row">
-            {["2026-12", "2027-01"].map((m) => <Button key={m} variant={m === month ? "secondary" : "quiet"} onClick={() => setMonth(m)}>{m === "2026-12" ? "December 2026" : "January 2027"}</Button>)}
+            {months.map((m) => <Button key={m} variant={m === month ? "secondary" : "quiet"} onClick={() => setMonth(m)}>{new Date(`${m}-01T00:00:00`).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</Button>)}
           </div>
           <CalendarMonth month={month} today={data.today} lang={lang}
             events={all.map((o) => ({ date: o.due, title: o.title, amount: o.amount, status: o.status === "verified" ? "paid" as const : undefined }))}

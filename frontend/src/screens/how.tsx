@@ -1,3 +1,4 @@
+import { Art, artName } from "../art";
 import { useEffect, useState } from "react";
 import type { ScreenProps } from "../api";
 import { Button, Icon } from "../ds";
@@ -6,7 +7,7 @@ import { Page, words } from "../ui";
 
 type Node = { id: string; icon: string; name: [string, string]; text: [string, string] };
 const STAGES: Node[][] = [
-  [{ id: "question", icon: "message-circle", name: ["Your question", "உங்கள் கேள்வி"], text: ["Typed or spoken, in English, Tamil or Tanglish.", "English, தமிழ் அல்லது Tanglish-ல் எழுதலாம், பேசலாம்."] }],
+  [{ id: "question", icon: "message-circle", name: ["Your question", "உங்கள் கேள்வி"], text: ["Typed or spoken, in English, ten Indian languages or Tanglish.", "English, 10 இந்திய மொழிகள் அல்லது Tanglish-ல் எழுதலாம், பேசலாம்."] }],
   [{ id: "guard", icon: "shield-check", name: ["Input check", "உள்ளீடு சோதனை"], text: ["Code turns away tricks, abuse and unrelated questions.", "தவறான கேள்விகளை code தடுக்கிறது."] }],
   [{ id: "plan", icon: "target", name: ["Planner", "திட்டமிடுபவர்"], text: ["Decides which specialists are needed. Simple questions skip it.", "எந்த agents தேவை என்று முடிவு செய்கிறது."] }],
   [
@@ -38,7 +39,7 @@ export default function How({ lang, go }: ScreenProps) {
       <ol className="flow" data-tour="flow">
         {STAGES.map((stage, i) => <li key={i} className={i === active ? "on" : ""}>
           {stage.map((n) => <div key={n.id} className="flow-node sv-card">
-            <span className="step-icon"><Icon name={n.icon} size={18} /></span>
+            <span className="step-icon">{artName(n.icon) ? <Art name={n.icon} size={26} /> : <Icon name={n.icon} size={18} />}</span>
             <span className="step-text"><strong>{say(n.name)}</strong><span className="note">{say(n.text)}</span></span>
           </div>)}
         </li>)}

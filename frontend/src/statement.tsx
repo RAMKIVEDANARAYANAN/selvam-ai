@@ -1,3 +1,5 @@
+import { AiTag } from "./ai";
+import { Working } from "./mascot";
 import { useRef, useState } from "react";
 import { api, useApi } from "./api";
 import { Button, MetricCard, SpendingBars, TrendChart } from "./ds";
@@ -27,6 +29,7 @@ export function Statement({ lang }: { lang: "en" | "ta" }) {
     <div className="stack">
       <section className="sv-card stack">
         <h2>{t("Analyse a bank statement", "வங்கி அறிக்கையை ஆய்வு செய்")}</h2>
+        <AiTag>{t("AI reads PDFs and photos", "PDF, படங்களை AI படிக்கும்")}</AiTag>
         <p className="note">{t("One month or twelve. A CSV export from your bank works best and stays in this app. PDF or photo is read by Sarvam Vision. The file is not kept, and long numbers are hidden. On this public demo, use the sample.", "ஒரு மாதம் அல்லது 12 மாதம். CSV சிறந்தது. இந்த demo-வில் மாதிரியைப் பயன்படுத்துங்கள்.")}</p>
         <input ref={input} type="file" accept=".csv,.pdf,.png,.jpg,.jpeg" hidden aria-label="Statement file"
           onChange={(e) => { const f = e.target.files?.[0]; if (f) send(f, f.name); e.target.value = ""; }} />
@@ -35,7 +38,7 @@ export function Statement({ lang }: { lang: "en" | "ta" }) {
           <Button variant="secondary" disabled={busy} onClick={() => sample("statement_12_months.csv")}>{t("Try sample: 12 months", "மாதிரி: 12 மாதம்")}</Button>
           <Button variant="secondary" disabled={busy} onClick={() => sample("statement_december.pdf")}>{t("Try sample: December PDF", "மாதிரி: டிசம்பர் PDF")}</Button>
         </div>
-        {busy && <p className="note" role="status">{t("Reading the statement…", "படிக்கிறது…")}</p>}
+        {busy && <Working mood="think" lines={[t("Reading your statement", "Statement படிக்கிறேன்"), t("Sorting the spending", "செலவுகளைப் பிரிக்கிறேன்"), t("Spotting what repeats", "மீண்டும் வருவதைத் தேடுகிறேன்")]} />}
         {problem && <p className="note error" role="alert">{problem}</p>}
       </section>
       {a && <>
