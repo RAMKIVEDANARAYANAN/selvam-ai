@@ -117,7 +117,7 @@ textarea { width: 100%; box-sizing: border-box; font: 13px/1.5 ui-monospace, mon
 .ai-strip.busy { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-tint); }
 .ai-strip > .sv-btn { margin-left: auto; }
 .ai-tag { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 700; color: var(--emerald); background: var(--green-tint); border-radius: 999px; padding: 3px 10px; }
-.sv-side a[href="#ask"]::after, .sv-side a[href="#documents"]::after { content: "✦ AI"; margin-left: auto; font-size: 12px; font-weight: 800; color: var(--gold); }
+.sv-side a[href="#ask"]::after, .sv-side a[href="#documents"]::after, .sv-side a[href="#transactions"]::after, .sv-side a[href="#smart"]::after { content: "✦ AI"; margin-left: auto; font-size: 12px; font-weight: 800; color: var(--gold); }
 .sv-ask { animation: breathe 2.8s ease-in-out infinite; }
 .route-ask .ask-bar input:focus { outline: 2px solid var(--green); box-shadow: 0 0 0 5px var(--green-tint); }
 @keyframes breathe { 50% { box-shadow: 0 0 0 7px var(--green-tint); } }

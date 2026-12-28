@@ -4,6 +4,7 @@ import { api, useApi, type ScreenProps } from "../api";
 import { Button, ComparisonTable, DecisionSimulator } from "../ds";
 import { inr, Page, words } from "../ui";
 import { MoneyTwin } from "../twin";
+import { Verdict } from "../verdict";
 
 // An example fee, due in about three weeks and then every three months.
 const later = (days: number, months = 0) => { const d = new Date(); d.setDate(d.getDate() + days); d.setMonth(d.getMonth() + months); return d.toLocaleDateString("en-CA"); };
@@ -37,6 +38,7 @@ export default function Decisions({ lang, param, go }: ScreenProps) {
             { label: t("Better by", "இவ்வளவு லாபம்"), values: [result.benefit >= 0 ? inr(result.benefit) : "—", result.benefit < 0 ? inr(-result.benefit) : "—"], strong: true },
           ]} />}
         {result && <p className="note">Waiting would need a return of more than {result.breakEven}% a year to beat the discount.</p>}
+        <Verdict kind="fee" inputs={{ fee: input.fee, discount: input.discount, pay_on: input.payOn, instalments: input.instalments }} lang={lang} />
         {found && <div className="row"><Button onClick={() => go("save")}>{t("Go to approval", "ஒப்புதலுக்குச் செல்")}</Button></div>}
         <MoneyTwin lang={lang} />
       </>}

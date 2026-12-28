@@ -1,6 +1,7 @@
 import { Art } from "../art";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AiTag } from "../ai";
+import { Verdict } from "../verdict";
 import { api, useApi, type ScreenProps } from "../api";
 import { Button, MetricCard, Tabs, TextField } from "../ds";
 import { chosen } from "../i18n";
@@ -91,6 +92,7 @@ function Snap({ label, path, onRead }: { label: string; path: string; onRead: (f
   return (
     <>
       <Button variant="secondary" icon="upload" disabled={busy} onClick={() => input.current?.click()}>{label}</Button>
+      <AiTag>AI reads it</AiTag>
       {busy && <Working mood="think" lines={["Let me read that for you", "Sarvam Vision is reading it", "Picking out the figures", "Almost there"]} />}
       <input ref={input} type="file" accept="image/png,image/jpeg,application/pdf" hidden aria-label={label}
         onChange={(e) => { const f = e.target.files?.[0]; if (f) send(f); e.target.value = ""; }} />
@@ -235,6 +237,7 @@ function Buy({ d, t, run, go }: { d: any; t: T; run: Run; go: (to: string) => vo
             label={d.afford.level === "yes" ? t("Fits", "முடியும்") : d.afford.level === "careful" ? t("Careful", "கவனம்") : t("Wait", "காத்திருங்கள்")} />
           <strong>{d.afford.verdict}</strong>
           {d.afford.goal && <p className="note">{d.afford.goal}</p>}
+          <Verdict key={JSON.stringify(d.offers)} kind="buy" lang={t("en", "ta") as "en" | "ta"} />
           <p className="note">{t("Also worth a look: waiting for a sale, last year's model, or a certified refurbished one.", "விற்பனை வரை காத்திருப்பது அல்லது பழைய மாடலும் பார்க்கலாம்.")}</p>
           <div className="row">
             <Button variant="secondary" onClick={saveForIt}>{t(`Save ${inr(d.afford.monthly)} a month for 6 months`, `6 மாதம், மாதம் ${inr(d.afford.monthly)} சேமி`)}</Button>
@@ -353,16 +356,19 @@ function Scam({ t }: { t: T }) {
 
 /** Sends the figures to a calculator and shows what comes back. */
 function Calculator({ path, fields, initial, submit, t, children }:
-  { path: string; fields: Field[]; initial: Values; submit: string; t: T; children: (r: any) => ReactNode }) {
+  { path: string; fields: Field[]; initial: Values; submit: string; t: T; children: (r: any, sent: Record<string, number>) => ReactNode }) {
   const [result, setResult] = useState<any>();
+  const [sent, setSent] = useState<Record<string, number>>({});
   const [problem, setProblem] = useState("");
-  const work = (v: Values) => api(path, Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Number(x)])))
-    .then((r) => { setResult(r); setProblem(""); }, (e) => { setResult(undefined); setProblem(e.message); });
+  const work = (v: Values) => {
+    const numbers = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Number(x)]));
+    return api(path, numbers).then((r) => { setSent(numbers); setResult(r); setProblem(""); }, (e) => { setResult(undefined); setProblem(e.message); });
+  };
   return (
     <>
       <Form t={t} fields={fields} initial={initial} submit={submit} onSubmit={work} />
       {problem && <p className="note error" role="alert">{problem}</p>}
-      {result && <div className="stack" role="status">{children(result)}</div>}
+      {result && <div className="stack" role="status">{children(result, sent)}</div>}
     </>
   );
 }
@@ -375,13 +381,14 @@ function EmiCheck({ t }: { t: T }) {
         fields={[["price", t("Price (₹)", "விலை (₹)")], ["cash_discount", t("Discount if paid now (₹)", "இப்போது கட்டினால் தள்ளுபடி (₹)")],
           ["months", t("EMI months", "EMI மாதங்கள்")], ["fee", t("Processing fee (₹)", "Processing fee (₹)")],
           ["rate", t("Bank's interest % a year", "வட்டி % (ஆண்டு)")], ["savings_rate", t("Your savings earn %", "சேமிப்பு வட்டி %")]]}>
-        {(r) => <>
+        {(r, sent) => <>
           <strong>{r.verdict}</strong>
           <Bars items={[{ label: t("Pay now", "இப்போது"), value: r.cash_total, text: inr(r.cash_total), best: r.extra > 0 },
             { label: t("On EMI, after what your money earns", "EMI"), value: r.emi_total - r.earned, text: inr(Math.round(r.emi_total - r.earned)), best: r.extra <= 0 }]} />
           <Lines rows={[[t("Monthly instalment", "மாத EMI"), inr(r.monthly)], [t("GST on the interest", "வட்டி மீது GST"), inr(r.gst)],
             [t("Processing fee with GST", "Fee + GST"), inr(r.fee)], [t("Total on EMI", "EMI மொத்தம்"), inr(r.emi_total)],
             [t("Total if paid now", "இப்போது கட்டினால்"), inr(r.cash_total)], [t("Interest your money earns meanwhile", "உங்கள் பணம் ஈட்டும் வட்டி"), inr(r.earned)]]} />
+          <Verdict kind="emi" inputs={sent} lang={t("en", "ta") as "en" | "ta"} />
         </>}
       </Calculator>
     </Box>
@@ -396,7 +403,7 @@ function Prepay({ t }: { t: T }) {
         fields={[["outstanding", t("Loan left to pay (₹)", "மீதி கடன் (₹)")], ["rate", t("Interest % a year", "வட்டி % (ஆண்டு)")],
           ["months", t("Months left", "மீதி மாதங்கள்")], ["extra_monthly", t("Extra each month (₹)", "மாதம் கூடுதல் (₹)")],
           ["lump_sum", t("One-time payment now (₹)", "ஒருமுறை தொகை (₹)")]]}>
-        {(r) => <>
+        {(r, sent) => <>
           <strong>{t(`You finish ${r.months_saved} months earlier and save ${inr(r.interest_saved)} in interest.`, `${r.months_saved} மாதம் முன்பே முடியும்; ${inr(r.interest_saved)} வட்டி மிச்சம்.`)}</strong>
           <Bars items={[{ label: t("Interest as things are", "இப்போது வட்டி"), value: r.interest, text: inr(r.interest) },
             { label: t("Interest if you pay extra", "கூடுதல் கட்டினால் வட்டி"), value: r.new_interest, text: inr(r.new_interest), best: true }]} />
@@ -404,6 +411,7 @@ function Prepay({ t }: { t: T }) {
             { label: t("Months if you pay extra", "கூடுதல் கட்டினால்"), value: r.new_months, text: `${r.new_months}`, best: true }]} />
           <Lines rows={[[t("Present EMI", "தற்போதைய EMI"), inr(r.emi)]]} />
           <p className="note">{r.note}</p>
+          <Verdict kind="prepay" inputs={sent} lang={t("en", "ta") as "en" | "ta"} />
         </>}
       </Calculator>
     </Box>

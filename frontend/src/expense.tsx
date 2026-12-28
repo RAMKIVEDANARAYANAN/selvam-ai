@@ -1,3 +1,4 @@
+import { AiTag } from "./ai";
 import { Working } from "./mascot";
 import { useRef, useState, type FormEvent } from "react";
 import { api } from "./api";
@@ -62,6 +63,7 @@ export function AddExpense({ lang, categories, onSaved }: { lang: "en" | "ta"; c
   return (
     <section className="sv-card stack" data-tour="expense">
       <h2>{t("Add an expense", "செலவைச் சேர்")}</h2>
+      <AiTag>{t("AI hears, reads and sorts it", "AI கேட்டு, படித்து, வகைப்படுத்தும்")}</AiTag>
       {voice.listening && <Listening level={voice.level} onDone={voice.done} onCancel={voice.cancel}
         words={[t("Listening… just pause when you finish", "கேட்கிறது… முடிந்ததும் நிறுத்துங்கள்"), t("Cancel", "ரத்து"), t("Done", "முடிந்தது")]} />}
       <form className="expense-bar" onSubmit={(e) => { e.preventDefault(); if (text.trim()) read(text, "typing"); }}>

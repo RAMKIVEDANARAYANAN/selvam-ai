@@ -1,3 +1,4 @@
+import { AiTag } from "../ai";
 import { Bubbles, Intro } from "../play";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, useApi, type ScreenProps } from "../api";
@@ -47,7 +48,7 @@ function List({ lang }: { lang: "en" | "ta" }) {
       {data && <Bubbles rows={data.rows} chosen={q} t={t} pick={(c) => { setQ(c); setNear(undefined); }} />}
       <form className="stack" onSubmit={search}>
         <TextField label={t("Search", "தேடு")} icon="search" value={q} onChange={(e) => { setQ(e.target.value); setNear(undefined); }} />
-        <div className="row"><button className="sv-link" type="submit">{t("Search by meaning, in any language", "பொருள் வைத்துத் தேடு")}</button></div>
+        <div className="row"><button className="sv-link" type="submit">{t("Search by meaning, in any language", "பொருள் வைத்துத் தேடு")}</button><AiTag>AI</AiTag></div>
       </form>
       {problem && <p className="note error" role="alert">{problem}</p>}
       {data && !near && <p className="note">{t("From", "ஆதாரம்")} {data.source}. {found.length > shown.length && t(`Showing ${shown.length} of ${found.length}. Search to narrow.`, `${found.length}-ல் ${shown.length}.`)}</p>}

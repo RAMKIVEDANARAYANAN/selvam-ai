@@ -1,3 +1,4 @@
+import { AiTag } from "./ai";
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { Art } from "./art";
@@ -27,7 +28,8 @@ export function Summary({ lang }: { lang: "en" | "ta" }) {
       <button type="button" className="summary-go" onClick={hear} disabled={busy}>
         <Art name="headphones" size={40} />
         <span><strong>{busy ? t("Getting it ready…", "தயாராகிறது…") : t("Hear today's summary", "இன்றைய சுருக்கத்தைக் கேளுங்கள்")}</strong>
-          <small>{t("Bills, money and one saving, read aloud", "பில்கள், பணம், ஒரு சேமிப்பு")}</small></span>
+          <small>{t("Bills, money and one saving, read aloud", "பில்கள், பணம், ஒரு சேமிப்பு")}</small>
+          <AiTag>{t("Sarvam voice", "Sarvam குரல்")}</AiTag></span>
       </button>
       {problem && <p className="note error" role="alert">{problem}</p>}
       {reply && <div className="summary-text">

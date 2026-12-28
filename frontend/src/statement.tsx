@@ -1,3 +1,4 @@
+import { AiTag } from "./ai";
 import { Working } from "./mascot";
 import { useRef, useState } from "react";
 import { api, useApi } from "./api";
@@ -28,6 +29,7 @@ export function Statement({ lang }: { lang: "en" | "ta" }) {
     <div className="stack">
       <section className="sv-card stack">
         <h2>{t("Analyse a bank statement", "வங்கி அறிக்கையை ஆய்வு செய்")}</h2>
+        <AiTag>{t("AI reads PDFs and photos", "PDF, படங்களை AI படிக்கும்")}</AiTag>
         <p className="note">{t("One month or twelve. A CSV export from your bank works best and stays in this app. PDF or photo is read by Sarvam Vision. The file is not kept, and long numbers are hidden. On this public demo, use the sample.", "ஒரு மாதம் அல்லது 12 மாதம். CSV சிறந்தது. இந்த demo-வில் மாதிரியைப் பயன்படுத்துங்கள்.")}</p>
         <input ref={input} type="file" accept=".csv,.pdf,.png,.jpg,.jpeg" hidden aria-label="Statement file"
           onChange={(e) => { const f = e.target.files?.[0]; if (f) send(f, f.name); e.target.value = ""; }} />
