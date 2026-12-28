@@ -41,7 +41,7 @@ English notice. It reads your papers, tells you what is due, finds where you can
 
 `8 Sarvam products in the app` · `3 more in support` · `10 Indian languages and English` · `Voice in, voice out`
 
-**[Open the live app](https://selvam-ai.onrender.com)** · **[Watch the 2-minute walkthrough](https://www.youtube.com/watch?v=vStp13xbls8)** · **[தமிழில் பார்க்க (Tamil)](https://youtu.be/WoDHm6Tb1cM)**, dubbed with Sarvam Content Studio
+**[Open the live app](https://selvam-ai.onrender.com)** · **[Watch the 3-minute walkthrough](https://www.youtube.com/watch?v=CE2x_2sM3cE)** · **[தமிழில் பார்க்க (Tamil)](https://youtu.be/WoDHm6Tb1cM)**, dubbed with Sarvam Content Studio
 
 The app runs on a free server: after a quiet spell, the first visit takes about a minute to wake it.
 
