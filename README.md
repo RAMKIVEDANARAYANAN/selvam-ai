@@ -41,11 +41,15 @@ English notice. It reads your papers, tells you what is due, finds where you can
 
 `8 Sarvam products in the app` · `3 more in support` · `10 Indian languages and English` · `Voice in, voice out`
 
-**[Open the live app](https://selvam-ai.onrender.com)** · **[Watch the 3-minute walkthrough](https://www.youtube.com/watch?v=CE2x_2sM3cE)** · **[தமிழில் பார்க்க (Tamil)](https://youtu.be/WoDHm6Tb1cM)**, dubbed with Sarvam Content Studio
+**[Open the live app](https://selvam-ai.onrender.com)** · **[Watch the 3-minute walkthrough](https://youtu.be/9CofTo1RfGc)** · **[தமிழில் பார்க்க (Tamil)](https://youtu.be/WoDHm6Tb1cM)**, dubbed with Sarvam Content Studio
 
 The app runs on a free server: after a quiet spell, the first visit takes about a minute to wake it.
 
 ![Home screen](docs/screenshots/home.png)
+
+**A Home each person arranges.** It opens with three things: what to do today, what Selvam found, and *Can I buy it?*
+**Customise** adds the spoken summary, upcoming bills, the festival jar, money available, safe to save or spending
+charts, in any order.
 
 ### Powered by Sarvam AI
 
@@ -113,7 +117,7 @@ Selvam is built around four choices:
 | 6 | **Transactions**: say or type `டீக்கு 100 ரூபாய்`, then search `petrol` or `காய்கறி` | Dictate, 105B, Prism and Token Factory |
 | 7 | **Transactions** → *Analyse a statement* → *Try sample: 12 months* | — (CSV is parsed by code) |
 | 8 | **Family Hub** → *Our money plan* | — |
-| 9 | **Home** → *Hear today's summary* | Translate and Bulbul |
+| 9 | **Home** → *Customise*, tick *Hear today's summary*, then press it | Translate and Bulbul |
 | 10 | **Save Smarter** → *Before you buy* → *Ask AI for its view* | 105B |
 | 11 | **Money Decisions** → ask `What if we buy an 8 lakh car next June?` | 105B |
 | 12 | Pick **हिन्दी**, **తెలుగు** or another language at the top | Sarvam Translate |
@@ -133,7 +137,7 @@ A receipt verifies a saving only if the organisation and discounted amount match
 
 ### Hear today's summary
 
-One button on Home reads out any overdue or next bill, the money available after the next 30 days of bills, a missed
+One button, added to Home from *Customise*, reads out any overdue or next bill, the money available after the next 30 days of bills, a missed
 SIP and one way to save. Code picks the facts and does the sums. Sarvam Translate puts them into the chosen language
 (Tamil is written by hand) and Bulbul speaks them. The words are shown too, and remain if the voice is unavailable.
 
@@ -231,7 +235,7 @@ It gives general information, not tax advice.
 
 ### Selvam found you, Can I buy it?, and the festival jar
 
-On Home.
+On Home. The jar is added from *Customise*.
 
 | Feature | What it does | Why it helps |
 | --- | --- | --- |
@@ -843,7 +847,7 @@ texted; without Twilio the message is shown as a preview.
 ## Data and limits
 
 - The household, salary, bills, transactions, goals, family members and investments are sample data.
-- "Hear today's summary" on Home reads out the next bill, money available, a missed SIP and one saving. Code picks the facts; Sarvam translates and speaks them.
+- "Hear today's summary" (added to Home from Customise) reads out the next bill, money available, a missed SIP and one saving. Code picks the facts; Sarvam translates and speaks them.
 - "Ask AI for its view" (Before you buy, EMI, loan and fee comparisons) is an AI-generated opinion on figures the code worked out. It is dropped if it adds a number or goes against the sums, and is labelled as not advice.
 - With `SERPAPI_KEY`, Nifty 50, gold ETF and silver ETF prices come from Google Finance through SerpApi, fetched at most once a day (3 searches). Gold and silver are ETF unit prices, not jewellers' rates. Without a key they are samples.
 - FD rates are a table in `backend/app/invest.py`, updated by hand. Each row links to its source; not every row was read on the bank's own page. `MARKET_DATA_URL` replaces both.

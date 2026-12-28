@@ -6,7 +6,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from .. import config, db, invest, limits, settings, sms, trace
+from .. import config, db, invest, limits, settings, sms, smart, trace
 
 router = APIRouter()
 log = logging.getLogger("selvam")
@@ -31,7 +31,7 @@ def due_soon(con, sid):
     return found
 
 
-def message(bills: list) -> str:
+def message(bills: list, sid: str) -> str:
     lines = []
     for bill in bills[:3]:
         due = date.fromisoformat(bill["due"])
@@ -44,6 +44,10 @@ def message(bills: list) -> str:
         lines.append(f"And {len(bills) - 3} more.")
     for alert in invest.alerts():
         lines.append(f"{alert['title']}. Charge about {rupees(alert['charge'] * 100)}.")
+    # Return windows and warranties about to close travel with the bills.
+    for alert in smart.alerts(sid):
+        if not alert["id"].startswith("card-"):
+            lines.append(f"{alert['title'].split(':')[0]}: {alert['text'][0].lower()}{alert['text'][1:]}")
     return "Selvam AI, plan ahead:\n" + "\n".join(lines) if lines else ""
 
 
@@ -56,7 +60,7 @@ def status(sid):
         subscriber = db.one(con, "SELECT shown, phone FROM subscribers WHERE sid = ?", sid)
         bills = due_soon(con, sid)
     return {"days_ahead": DAYS_AHEAD, "live": sms.live(), "subscribed": subscriber["shown"] if subscriber else None,
-            "delivers": bool(subscriber and subscriber["phone"] and sms.live()), "preview": message(bills),
+            "delivers": bool(subscriber and subscriber["phone"] and sms.live()), "preview": message(bills, sid),
             "bills": len(bills)}
 
 
@@ -102,8 +106,8 @@ def deliver(sid: str, phone: str) -> int:
         bills = [b for b in due_soon(con, sid) if (b["id"], mark(b)) not in sent]
     if not bills:
         return 0
-    with trace.start("sms", sid, "Bill reminder") as t, trace.span("Send SMS", "tool", message(bills)) as step:
-        sms.send(phone, message(bills))
+    with trace.start("sms", sid, "Bill reminder") as t, trace.span("Send SMS", "tool", message(bills, sid)) as step:
+        sms.send(phone, message(bills, sid))
         trace.charge("twilio-sms", settings.get("price_sms"))
         t.answer = step["summary"] = f"Reminder sent for {len(bills)} bill(s)"
     with db.connect() as con:

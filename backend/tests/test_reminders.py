@@ -58,3 +58,7 @@ def test_reset_forgets_the_number(client):
     subscribe(client)
     client.post("/api/reset")
     assert client.get("/api/reminders").json()["subscribed"] is None
+
+def test_return_and_warranty_dates_are_in_the_message(client):
+    preview = client.get("/api/reminders").json()["preview"]
+    assert "Mixer grinder: return window ends in" in preview

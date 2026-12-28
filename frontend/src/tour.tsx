@@ -6,13 +6,14 @@ type Pair = [english: string, tamil: string];
 type Stop = { route: string; target: string; title: Pair; text: Pair; tryIt?: Pair };
 
 export const STOPS: Stop[] = [
-  { route: "home", target: "[data-tour=summary]", title: ["Hear it in one tap", "ஒரே தட்டில் கேளுங்கள்"],
-    text: ["Selvam reads out what is due, what is free to spend and one way to save, in your language.", "கட்ட வேண்டியது, கையில் உள்ளது, ஒரு சேமிப்பு வழி — உங்கள் மொழியில்."],
-    tryIt: ["Choose a language, then press Hear today's summary.", "மொழியைத் தேர்ந்து, இன்றைய சுருக்கத்தை அழுத்துங்கள்."] },
-  { route: "home", target: "[data-tour=money]", title: ["Your money at a glance", "உங்கள் பண நிலை"],
-    text: ["Money available, savings found and savings proven are kept apart. A saving counts only when a document proves it.", "கையில் உள்ள பணம், சாத்தியமான சேமிப்பு, உறுதியான சேமிப்பு தனித்தனியாக."] },
-  { route: "home", target: "[data-tour=bills]", title: ["What is due", "கட்ட வேண்டியவை"],
-    text: ["Your next bills, with the days left and the total you owe.", "அடுத்த கட்டணங்கள், மீதமுள்ள நாட்கள், மொத்தத் தொகை."] },
+  { route: "home", target: "[data-tour=today]", title: ["Do this today", "இன்று செய்ய வேண்டியது"],
+    text: ["The one thing that matters most right now, worked out from your own bills and records.", "இப்போது மிக முக்கியமான ஒரு வேலை."] },
+  { route: "home", target: "[data-tour=found]", title: ["Money Selvam found", "செல்வம் கண்ட பணம்"],
+    text: ["What you could save within a year, kept apart from what a document has already proven.", "ஒரு வருடத்தில் சேமிக்கக்கூடியது; ஆதாரம் உள்ளது தனியாக."],
+    tryIt: ["Press Listen to hear it in your language.", "Listen அழுத்தி உங்கள் மொழியில் கேளுங்கள்."] },
+  { route: "home", target: "[data-tour=customise]", title: ["Make Home yours", "உங்கள் முகப்பு"],
+    text: ["Add today's spoken summary, upcoming bills, the festival jar or your spending charts, and put them in your order.", "வேண்டியதைச் சேர்த்து, உங்கள் வரிசையில் அமைக்கலாம்."],
+    tryIt: ["Press Customise and tick Hear today's summary.", "Customise அழுத்தி, சுருக்கத்தைச் சேர்க்கவும்."] },
   { route: "documents", target: "[data-tour=samples]", title: ["Add a document", "ஆவணம் சேர்"],
     text: ["Sarvam Vision reads it, you check the details, and it becomes a bill or a proof.", "Sarvam Vision படிக்கும், நீங்கள் சரிபார்ப்பீர்கள்."],
     tryIt: ["Press School fee notice, then Confirm details.", "School fee notice அழுத்தி, உறுதி செய்யுங்கள்."] },
