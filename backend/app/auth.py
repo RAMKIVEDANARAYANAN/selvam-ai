@@ -84,6 +84,17 @@ def login(ip: str, username: str, password: str):
     return user, sign({"uid": user["id"], "exp": int(time.time()) + HOURS * 3600})
 
 
+THIS_COMPUTER = ("127.0.0.1", "::1", "localhost")
+
+
+def at_this_computer(request: Request) -> bool:
+    """True for a browser on the machine running the app. Never true behind a proxy, as on a hosted site."""
+    origin = request.headers.get("origin")
+    return (request.client is not None and request.client.host in THIS_COMPUTER
+            and "x-forwarded-for" not in request.headers and request.url.hostname in THIS_COMPUTER
+            and origin in (None, f"{request.url.scheme}://{request.url.netloc}"))
+
+
 def current_user(request: Request):
     payload = read(request.cookies.get(COOKIE, ""))
     if payload:
@@ -91,6 +102,8 @@ def current_user(request: Request):
             user = db.one(con, "SELECT id, username, role FROM users WHERE id = ? AND active = 1", payload["uid"])
         if user:
             return user
+    if at_this_computer(request):  # running it yourself needs no password
+        return {"id": 0, "username": "this computer", "role": "admin"}
     raise HTTPException(401, "Please log in.")
 
 
@@ -99,3 +112,11 @@ def admin(request: Request):
     if user["role"] != "admin":
         raise HTTPException(403, "Only an admin can open this.")
     return user
+
+
+def full(request: Request) -> bool:
+    """May this caller see what visitors typed? The console itself can be looked at by anyone."""
+    try:
+        return current_user(request)["role"] == "admin"
+    except HTTPException:
+        return False

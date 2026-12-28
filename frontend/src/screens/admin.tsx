@@ -13,22 +13,21 @@ export default function Admin(_: ScreenProps) {
   useEffect(() => { api<User>("/admin/me").then(setUser, () => setUser(null)); }, []);
 
   if (user === undefined) return <p className="note" role="status">Loading…</p>;
-  if (!user) return <Page title="Log in"><div data-tour="admin"><SignIn onStaff={setUser} /></div></Page>;
-
-  if (user.role !== "admin") return (
-    <Page title="Admin"><p className="note">This account cannot open the admin console. Sign out and sign in as Admin.</p></Page>
-  );
-  const edit = true;
+  const edit = user?.role === "admin";
   const tabs: Record<string, JSX.Element> = {
     overview: <Overview />, traces: <Traces />, settings: <Settings edit={edit} />, prompts: <Prompts edit={edit} />,
     users: <Users edit={edit} />, visitors: <Visitors edit={edit} />, logs: <Logs />, evals: <Evals />,
   };
   return (
     <Page title="Admin">
-      <div className="row">
-        <p className="note">Signed in as {user.username}</p>
-        <Button variant="quiet" onClick={async () => { await api("/admin/logout", {}); sessionStorage.removeItem("entered"); location.href = "/"; }}>Log out</Button>
-      </div>
+      {!edit && <details className="sv-card stack">
+        <summary><strong>You are looking only</strong> <span className="note">Log in to change things or to read what visitors typed.</span></summary>
+        <SignIn onStaff={setUser} />
+      </details>}
+      {edit && user!.username !== "this computer" && <div className="row">
+        <p className="note">Signed in as {user!.username}</p>
+        <Button variant="quiet" onClick={async () => { await api("/admin/logout", {}); setUser(null); }}>Log out</Button>
+      </div>}
       <div data-tour="admin"><Tabs label="Admin sections" value={tab} onChange={setTab}
         items={Object.keys(tabs).map((id) => ({ id, label: id[0].toUpperCase() + id.slice(1) }))} /></div>
       <div className="stack">{tabs[tab]}</div>
@@ -185,7 +184,7 @@ function Prompts({ edit }: { edit: boolean }) {
 
 function Users({ edit }: { edit: boolean }) {
   const { data, error, reload } = useApi<any[]>("/admin/users");
-  const [v, set] = useState({ username: "", password: "", role: "viewer" });
+  const [v, set] = useState({ username: "", password: "", role: "admin" });
   const [message, setMessage] = useState("");
   if (!data) return <Status error={error} data={data} />;
   const run = async (fn: () => Promise<unknown>) => {
@@ -197,14 +196,13 @@ function Users({ edit }: { edit: boolean }) {
         edit && u.username !== "admin"
           ? <button type="button" className="sv-link" onClick={() => run(() => api(`/admin/users/${u.id}`, { active: !u.active }, "PATCH"))}>{u.active ? "Switch off" : "Switch on"}</button>
           : ""])} />
-      {edit && <form className="sv-card stack" onSubmit={async (e) => { e.preventDefault(); if (await run(() => api("/admin/users", v))) set({ username: "", password: "", role: "viewer" }); }}>
-        <h2>Add a user</h2>
+      {edit && <form className="sv-card stack" onSubmit={async (e) => { e.preventDefault(); if (await run(() => api("/admin/users", v))) set({ username: "", password: "", role: "admin" }); }}>
+        <h2>Add an admin</h2>
         <div className="g2">
           <TextField label="Name" help="Small letters and numbers" value={v.username} onChange={(e) => set({ ...v, username: e.target.value })} />
           <TextField label="Password" type="password" help="At least 10 characters" value={v.password} onChange={(e) => set({ ...v, password: e.target.value })} />
-          <SelectField label="Role" options={["viewer", "admin"]} value={v.role} onChange={(e) => set({ ...v, role: e.target.value })} />
         </div>
-        <div className="row"><button className="sv-btn sv-btn-primary" type="submit">Add user</button></div>
+        <div className="row"><button className="sv-btn sv-btn-primary" type="submit">Add admin</button></div>
       </form>}
       {message && <p className="note error" role="alert">{message}</p>}
     </>
@@ -217,7 +215,13 @@ function Visitors({ edit }: { edit: boolean }) {
   return (
     <>
       <p className="note">Each browser is one visitor. Blocking stops that browser's session; clearing cookies starts a new one.</p>
-      <Table head={["Session", "First seen (UTC)", "AI requests", ""]} rows={data.map((s) => [s.key, s.created, s.requests,
+      <div className="g3">
+        <Stat label="Visitors listed (latest 100)" value={data.length} />
+        <Stat label="Used an AI feature" value={data.filter((s) => s.requests).length} />
+        <Stat label="Their estimated cost" value={rupees(data.reduce((n, s) => n + s.cost, 0))} />
+      </div>
+      <Table head={["Session", "First seen (UTC)", "Last AI use (UTC)", "AI requests", "Tokens", "Cost", "Errors", ""]} rows={data.map((s) => [s.key,
+        s.created.replace("T", " "), s.last.replace("T", " ") || "—", s.requests, s.tokens.toLocaleString("en-IN"), rupees(s.cost), s.errors,
         edit ? <button type="button" className="sv-link" onClick={() => api(`/admin/sessions/${s.key}/block`, { blocked: !s.blocked }).then(reload)}>{s.blocked ? "Unblock" : "Block"}</button> : s.blocked ? "Blocked" : ""])} />
     </>
   );

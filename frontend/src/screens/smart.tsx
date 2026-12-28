@@ -2,6 +2,9 @@ import { Art } from "../art";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AiTag } from "../ai";
 import { Verdict } from "../verdict";
+import { NeedCheck } from "../need";
+import { Payslip } from "../payslip";
+import { Travel } from "../travel";
 import { api, useApi, type ScreenProps } from "../api";
 import { Button, MetricCard, Tabs, TextField } from "../ds";
 import { chosen } from "../i18n";
@@ -41,11 +44,15 @@ export default function Smart({ lang, param, go }: ScreenProps) {
         </div>
         <Tabs label="Ways to save smarter" value={tab} onChange={(id) => go(`smart/${id}`)}
           items={[{ id: "cards", label: t("Card points", "Card points") }, { id: "buy", label: t("Before you buy", "வாங்கும் முன்") }, { id: "check", label: t("Check first", "முதலில் சோதி") },
+            { id: "payslip", label: t("Payslip", "Payslip") },
+            { id: "travel", label: t("Travel smart", "பயணம்") },
             { id: "find", label: t("Find savings", "சேமிப்பைக் கண்டுபிடி") }, { id: "track", label: t("Keep track", "கவனித்துக்கொள்") }]} />
         {problem && <p className="note error" role="alert">{problem}</p>}
         {tab === "cards" && <Cards d={d} t={t} run={run} />}
         {tab === "buy" && <Buy d={d.buy} t={t} run={run} go={go} />}
         {tab === "check" && <Checks t={t} />}
+        {tab === "payslip" && <Payslip t={t} go={go} />}
+        {tab === "travel" && <Travel t={t} go={go} />}
         {tab === "find" && <Find d={d} t={t} go={go} />}
         {tab === "track" && <Track d={d} t={t} run={run} />}
       </>}
@@ -196,12 +203,6 @@ function Buy({ d, t, run, go }: { d: any; t: T; run: Run; go: (to: string) => vo
     ...Object.fromEntries(NUMBERS.map((k) => [k, String(found[k] ?? (k === "price" ? "" : 0))])),
   });
   const best = d.offers[0];
-  const saveForIt = async () => {
-    try {
-      await api("/vibe/wants", { name: d.item.slice(0, 40), emoji: "🛍️", price: best.pay, saved: 0, monthly: d.afford.monthly });
-      go("vibe");
-    } catch (e: any) { alert(e.message); }
-  };
   return (
     <>
       <p className="note">{t("You can also type what a store shows, or add a screenshot and check what Sarvam Vision reads. Edit a price to add your card offer.",
@@ -232,6 +233,7 @@ function Buy({ d, t, run, go }: { d: any; t: T; run: Run; go: (to: string) => vo
           <p className="note">{t(`Your card points could take off up to ${inr(d.points)} more as cashback, at any store that accepts them.`,
             `Card points மூலம் ${inr(d.points)} வரை குறையலாம்.`)}</p>
         </Box>
+        <NeedCheck key={`${d.item}-${best.pay}`} t={t} go={go} />
         <Box title={t("Can we afford it now?", "இப்போது வாங்க முடியுமா?")}>
           <RiskMeter level={d.afford.level === "yes" ? "unknown" : d.afford.level === "careful" ? "medium" : "high"}
             label={d.afford.level === "yes" ? t("Fits", "முடியும்") : d.afford.level === "careful" ? t("Careful", "கவனம்") : t("Wait", "காத்திருங்கள்")} />
@@ -240,7 +242,6 @@ function Buy({ d, t, run, go }: { d: any; t: T; run: Run; go: (to: string) => vo
           <Verdict key={JSON.stringify(d.offers)} kind="buy" lang={t("en", "ta") as "en" | "ta"} />
           <p className="note">{t("Also worth a look: waiting for a sale, last year's model, or a certified refurbished one.", "விற்பனை வரை காத்திருப்பது அல்லது பழைய மாடலும் பார்க்கலாம்.")}</p>
           <div className="row">
-            <Button variant="secondary" onClick={saveForIt}>{t(`Save ${inr(d.afford.monthly)} a month for 6 months`, `6 மாதம், மாதம் ${inr(d.afford.monthly)} சேமி`)}</Button>
             <Button variant="quiet" onClick={() => go("decisions")}>{t("See Money Twin", "Money Twin பார்")}</Button>
           </div>
         </Box>

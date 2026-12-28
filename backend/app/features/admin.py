@@ -1,4 +1,5 @@
-"""The admin console. Only admins can open it."""
+"""The admin console. Anyone can look round it. Changing anything, or reading what visitors typed, needs the admin
+password, except from the computer the app is running on."""
 import json
 from collections import defaultdict
 
@@ -46,7 +47,7 @@ def me(user=Depends(auth.current_user)):
     return {"username": user["username"], "role": user["role"]}
 
 
-@router.get("/overview", dependencies=[Depends(auth.admin)])
+@router.get("/overview")
 def overview():
     with db.connect() as con:
         traces = db.rows(con, "SELECT kind, status, ms, tokens_in, tokens_out, cost, flags, created FROM traces")
@@ -73,21 +74,31 @@ def overview():
     }
 
 
-@router.get("/traces", dependencies=[Depends(auth.admin)])
-def traces():
+HIDDEN = "Hidden. Log in to read it."
+
+
+def summary(t: dict, full: bool) -> dict:
+    hidden = {} if full else {"question": HIDDEN, "answer": HIDDEN, "sid": ""}
+    return {**t, "sid": t["sid"][:10], **hidden}
+
+
+@router.get("/traces")
+def traces(full: bool = Depends(auth.full)):
     with db.connect() as con:
         found = db.rows(con, "SELECT * FROM traces ORDER BY id DESC LIMIT 100")
-    return [{**t, "sid": t["sid"][:10]} for t in found]
+    return [summary(t, full) for t in found]
 
 
-@router.get("/traces/{tid}", dependencies=[Depends(auth.admin)])
-def trace_detail(tid: int):
+@router.get("/traces/{tid}")
+def trace_detail(tid: int, full: bool = Depends(auth.full)):
     with db.connect() as con:
         trace = db.one(con, "SELECT * FROM traces WHERE id = ?", tid)
         if not trace:
             raise HTTPException(404, "Trace not found")
         spans = db.rows(con, "SELECT * FROM spans WHERE trace_id = ? ORDER BY id", tid)
-    return {**trace, "sid": trace["sid"][:10], "spans": spans}
+    if not full:
+        spans = [{**s, "input": HIDDEN, "output": HIDDEN} for s in spans]
+    return {**summary(trace, full), "spans": spans}
 
 
 def settings_view():
@@ -98,7 +109,7 @@ def settings_view():
                       for k, spec in settings.SPEC.items()]}
 
 
-@router.get("/settings", dependencies=[Depends(auth.admin)])
+@router.get("/settings")
 def read_settings():
     return settings_view()
 
@@ -112,7 +123,7 @@ def write_settings(changes: dict[str, str]):
     return settings_view()
 
 
-@router.get("/prompts", dependencies=[Depends(auth.admin)])
+@router.get("/prompts")
 def prompts():
     with db.connect() as con:
         return db.rows(con, "SELECT * FROM prompts ORDER BY name, id DESC")
@@ -144,7 +155,7 @@ def activate(pid: int):
     return {"ok": True}
 
 
-@router.get("/users", dependencies=[Depends(auth.admin)])
+@router.get("/users")
 def users():
     with db.connect() as con:
         return db.rows(con, "SELECT id, username, role, active, created FROM users ORDER BY id")
@@ -182,15 +193,22 @@ def set_active(uid: int, a: Active, user=Depends(auth.admin)):
     return {"ok": True}
 
 
-@router.get("/sessions", dependencies=[Depends(auth.admin)])
+@router.get("/sessions")
 def sessions():
     with db.connect() as con:
         found = db.rows(con, "SELECT sid, created FROM sessions ORDER BY created DESC LIMIT 100")
-        used = {r["sid"]: r["n"] for r in db.rows(con, "SELECT sid, COUNT(*) AS n FROM traces GROUP BY sid")}
+        used = {r["sid"]: r for r in db.rows(con, "SELECT sid, COUNT(*) AS n, SUM(tokens_in + tokens_out) AS tokens, "
+                                                  "SUM(cost) AS cost, SUM(CASE WHEN status = 'error' THEN 1 ELSE 0 END) AS errors, "
+                                                  "MAX(created) AS last FROM traces GROUP BY sid")}
         blocked = {r["sid"] for r in db.rows(con, "SELECT sid FROM blocked")}
     # The full id is the visitor's cookie, so only its first characters are shown.
-    return [{"key": s["sid"][:10], "created": s["created"][:19], "requests": used.get(s["sid"], 0),
-             "blocked": s["sid"] in blocked} for s in found]
+    out = []
+    for s in found:
+        u = used.get(s["sid"], {})
+        out.append({"key": s["sid"][:10], "created": s["created"][:19], "last": (u.get("last") or "")[:19],
+                    "requests": u.get("n", 0), "tokens": u.get("tokens") or 0, "cost": round(u.get("cost") or 0, 4),
+                    "errors": u.get("errors") or 0, "blocked": s["sid"] in blocked})
+    return out
 
 
 class Block(BaseModel):
@@ -209,12 +227,13 @@ def block(key: str, b: Block):
     return {"ok": True}
 
 
-@router.get("/evals", dependencies=[Depends(auth.admin)])
+@router.get("/evals")
 def evals():
     path = config.ROOT / "backend" / "evals" / "results.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
-@router.get("/logs", dependencies=[Depends(auth.admin)])
-def recent_logs():
-    return list(logs.RECENT)[::-1][:150]
+@router.get("/logs")
+def recent_logs(full: bool = Depends(auth.full)):
+    found = list(logs.RECENT)[::-1][:150]
+    return found if full else [{k: r[k] for k in ("at", "level", "message") if k in r} for r in found]

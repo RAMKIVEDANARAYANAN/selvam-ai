@@ -7,12 +7,34 @@ def login(client, username="admin", password=PASSWORD):
     return client.post("/api/admin/login", json={"username": username, "password": password})
 
 
-def test_admin_screens_need_a_login(client):
-    for path in ("overview", "traces", "settings", "users", "logs", "sessions", "prompts"):
-        assert client.get(f"/api/admin/{path}").status_code == 401, path
+SCREENS = ("overview", "traces", "settings", "prompts", "users", "sessions", "logs", "evals")
+
+
+def test_anyone_can_look_but_only_an_admin_can_change(client):
+    for path in SCREENS:
+        assert client.get(f"/api/admin/{path}").status_code == 200, path
+    assert client.put("/api/admin/settings", json={"temperature": "0.5"}).status_code == 401
     assert login(client, password="wrong password").status_code == 401
     assert login(client).json()["role"] == "admin"
-    assert client.get("/api/admin/overview").status_code == 200
+    assert client.put("/api/admin/settings", json={"temperature": "0.5"}).status_code == 200
+
+
+def test_only_the_computer_running_the_app_needs_no_password():
+    from starlette.requests import Request
+
+    from app import auth
+
+    def asked(host="127.0.0.1", address="127.0.0.1:8000", **headers):
+        headers = {"host": address, **{k.replace("_", "-"): v for k, v in headers.items()}}
+        return auth.at_this_computer(Request({"type": "http", "method": "GET", "path": "/", "scheme": "http",
+                                              "server": ("127.0.0.1", 8000), "client": (host, 5000), "query_string": b"",
+                                              "headers": [(k.encode(), v.encode()) for k, v in headers.items()]}))
+
+    assert asked()
+    assert not asked(host="203.0.113.9")
+    assert not asked(x_forwarded_for="203.0.113.9")  # behind the host's proxy
+    assert not asked(address="selvam.example.com")
+    assert not asked(origin="https://elsewhere.example")  # another site open in the same browser
 
 
 def test_a_forged_cookie_is_refused(client):
@@ -26,8 +48,6 @@ def test_a_viewer_cannot_open_the_admin_console(client):
     assert client.post("/api/admin/users", json=user).status_code == 200
     client.post("/api/admin/logout")
     assert login(client, "mentor", "another-long-password").json()["role"] == "viewer"
-    for path in ("overview", "traces", "traces/1", "settings", "prompts", "users", "sessions", "logs", "evals"):
-        assert client.get(f"/api/admin/{path}").status_code == 403, path
     assert client.put("/api/admin/settings", json={"temperature": "0.5"}).status_code == 403
 
 
@@ -104,3 +124,19 @@ def test_demo_logins_are_shown_only_when_switched_on(client, monkeypatch):
     shown = client.get("/api/admin/demo-logins").json()
     assert [u["role"] for u in shown] == ["admin", "viewer"]
     assert login(client, "viewer", shown[1]["password"]).json()["role"] == "viewer"
+
+
+def test_what_visitors_typed_is_hidden_from_onlookers(client, monkeypatch):
+    monkeypatch.setattr(sarvam, "chat", lambda system, user: "The electricity bill is ₹2,340.\nSOURCES: B1")
+    assert client.post("/api/ask", json={"text": "What is due for my secret thing?"}).status_code == 200
+    listed = client.get("/api/admin/traces").json()
+    found = [listed, client.get(f"/api/admin/traces/{listed[0]['id']}").json(), client.get("/api/admin/logs").json()]
+    assert "secret thing" not in str(found) and listed[0]["sid"] == ""
+
+
+def test_visitor_usage_is_listed_for_admins(client):
+    client.get("/api/home")
+    sign_in = client.post("/api/admin/login", json={"username": "admin", "password": "a-long-test-password"})
+    assert sign_in.status_code == 200
+    row = client.get("/api/admin/sessions").json()[0]
+    assert {"requests", "tokens", "cost", "errors", "last", "blocked"} <= set(row)

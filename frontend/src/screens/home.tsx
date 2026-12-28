@@ -1,5 +1,6 @@
 import { Summary } from "../briefing";
 import { DoToday } from "../guide";
+import { CanIBuy, Found, Jar } from "../smarter";
 import { api, useApi, type ScreenProps } from "../api";
 import { Button, MetricCard, ObligationCard, OpportunityCard, SpendingBars, TrendChart } from "../ds";
 import { AmountDue, PiggyBank } from "../illustrations";
@@ -23,6 +24,11 @@ export default function Home({ lang, go }: ScreenProps) {
       {data && <>
         <Summary lang={lang} />
         <DoToday lang={lang} go={go} home={data} />
+        <Found lang={lang} go={go} />
+        <div className="g2">
+          <CanIBuy lang={lang} go={go} />
+          <Jar lang={lang} go={go} />
+        </div>
         <div className="g3" data-tour="money">
           <MetricCard tone="brand" lang={lang} label={ta ? "கையில் உள்ள பணம்" : "Money available"} value={available} note={ta ? "30 நாள் கட்டணங்கள் போக" : "After bills due in 30 days"} />
           <MetricCard lang={lang} label={ta ? "சேமிக்க முடியும்" : "Potential savings"} value={potential} state="potential" note={!monthly ? (ta ? "ஒருமுறை சேமிப்பு மட்டும்" : "One-time only") : data.potential ? (ta ? `ஒருமுறை; மேலும் மாதம் ${inr(monthly)}` : `One time, plus ${inr(monthly)} each month`) : (ta ? "ஒவ்வொரு மாதமும்" : "Each month")} />

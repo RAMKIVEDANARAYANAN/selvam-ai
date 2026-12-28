@@ -214,6 +214,56 @@ One screen with four tabs. Every figure is worked out in code.
 
 Cards, point values, electricity slabs and interest rates are sample figures. The scam check never says a message is safe.
 
+### Payslip check
+
+*Save Smarter → Payslip.* Most savings plans start from the salary offered, not what reaches the bank.
+
+| It helps a family to | How |
+| --- | --- |
+| **Catch mistakes early** | Code checks that earnings, deductions and take-home add up, and that PF is 12% of basic pay or the common ₹1,800 cap |
+| **See where the salary goes** | Earnings and deductions as bars, with tax and PF over a year |
+| **Save before spending** | A 50-30-20 payday plan from the take-home; one tap makes the savings share a goal |
+
+Sarvam Vision reads a photo or PDF, the person can correct any figure and check again, and the figures are not saved.
+It gives general information, not tax advice.
+
+![Payslip check](docs/screenshots/payslip.png)
+
+### Selvam found you, Can I buy it?, and the festival jar
+
+On Home.
+
+| Feature | What it does | Why it helps |
+| --- | --- | --- |
+| **Selvam found you** | Adds up what the family could save within a year, keeps what is already proven apart, and reads it aloud | One answer to "how much does this save us?" |
+| **Can I buy it?** | Ask by voice or typing, in Tamil, Tanglish or English. Code finds the price and checks it against this month's money; Sarvam speaks the answer | A pause before an impulse buy, without typing |
+| **Festival savings jar** | Days to Pongal or Deepavali, the amount a day, and a jar that fills as the family puts money in | Festival spending saved for, not borrowed |
+
+![Selvam found you](docs/screenshots/found.png)
+
+### Travel smart
+
+*Save Smarter → Travel smart.* The same trip by train and homestay, bus and hotel, or flight and hotel, with card points
+taken off and the amount to save each month. The fares are sample round figures, not live prices, and can be replaced
+with real quotes.
+
+![Travel smart](docs/screenshots/travel.png)
+
+### All the ways Selvam helps save
+
+| Way to save | Where |
+| --- | --- |
+| Early-payment discounts and cheaper plans, counted only with proof | Save More |
+| Payday plan from the payslip | Save Smarter → Payslip |
+| Everything found, in one figure; "Can I buy it?" by voice; festival jar | Home |
+| Trip compared three ways, with a monthly amount | Save Smarter → Travel smart |
+| Real cost across shops, *Do you need it now?*, and a savings goal | Save Smarter → Before you buy |
+| Card points before they lapse, and the best card for each spend | Save Smarter → Card points |
+| Scam, no-cost EMI and loan prepayment checks | Save Smarter → Check first |
+| Subscriptions, price rises, bank charges and idle money | Save Smarter → Find savings |
+| Yearly expenses split by month, warranties and forgotten money | Save Smarter → Keep track |
+| Budgets, streaks, goal cards and bill splitting | Transactions, Level Up |
+
 ### Before you buy: compare prices, then decide
 
 ![Before you buy, with the AI's view](docs/screenshots/before-you-buy.png)
@@ -225,6 +275,11 @@ Cards, point values, electricity slabs and interest rates are sample figures. Th
 3. **Compare:** code works out what each shop really costs and how much choosing well saves.
 4. **Will it fit?** Code checks it against this month's spare money and the effect on a life goal, and can start a
    goal card to save for it.
+
+5. **Do you need it now?** Three yes-or-no questions give *need it now*, *plan it first* or *wait 30 days*, with what
+   saving for it takes over 3, 6 or 12 months. One tap makes it a goal card in Level Up. Rules and sums, no model.
+
+![Do you need it now?](docs/screenshots/need-it-now.png)
 
 Listed prices are what the search returned, not checked prices: confirm on the shop's page. Searches are cached for
 six hours and limited to 20 a day.
@@ -521,6 +576,22 @@ flowchart LR
     O -->|mismatch| R[Answer from records]
 ```
 
+### Why several agents, and not one prompt
+
+A family's question often spans different records. *"Can we pay the school fee in full this month, and is any SIP
+due?"* needs bills, savings and investments. Splitting the work matters for five reasons:
+
+| Why it matters | What Selvam does |
+| --- | --- |
+| **Less to confuse the model** | Each specialist sees only its own tools and rows, so a tax receipt cannot leak into an answer about a bill |
+| **Faster** | The chosen specialists run side by side; a simple question skips the planner altogether |
+| **Cheaper** | Only the specialists the question needs are run |
+| **Safer** | Every tool is read-only. No agent can pay, approve or change anything |
+| **Easier to fix** | The trace shows which agent used which tool, so a wrong answer can be traced to one step |
+
+The agents do not have the last word: code checks every amount and date against the records, a second model pass
+reviews planned answers, and if the figures do not match, the answer is rebuilt from the records.
+
 | Design pattern | How it is used |
 | --- | --- |
 | **Planning** | A planner picks specialists. Short, single-topic questions skip it to save time and cost |
@@ -574,24 +645,53 @@ rows it needs. Vector search is used only to search transactions.
 
 ## Admin and observability
 
-For the admin role at `/admin`:
+Two roles, chosen on the first screen. Neither asks for a password to get in.
+
+| | **Visitor** | **Admin** |
+| --- | --- | --- |
+| **Who it is for** | The family using the app | Whoever runs it |
+| **Opens on** | Home | Live metrics |
+| **Sample household** | Their own private copy; adds bills, goals and expenses | The same, through *Back to app* |
+| **Metrics and console** | Through *Switch to admin*, top right | Yes |
+
+What changes on the hosted site is what needs the admin password:
+
+| In the console | Without the password | With it (and on the computer running the app) |
+| --- | --- | --- |
+| See every tab, totals, costs and scores | Yes | Yes |
+| Read what visitors typed and were answered | Hidden | Yes |
+| Change settings and prompts, add admins, block a visitor | No | Yes |
+
+### What the admin tracks
+
+| Metric | Why it matters |
+| --- | --- |
+| **AI requests** and **visitors** | Is the app being used, and by how many browsers |
+| **Errors** | Failed calls a family would have noticed |
+| **Flagged by guardrails or fallbacks** | Unsafe questions turned away, and answers served from records instead of the model |
+| **Tokens in and out**, **estimated cost**, by day | What each day of use costs, to set limits before a bill surprises |
+| **Average and 95th percentile response time** | Whether answers feel quick, including for the slowest one in twenty |
+| **Circuit breaker per Sarvam service** | Which service is failing right now |
+| **Per visitor:** first seen, last AI use, requests, tokens, cost, errors | Heavy or abusive use, with a block button |
+| **Per request (trace):** each step, model, prompt version, time, tokens, cost | Why an answer came out the way it did |
+| **Evaluation results** | Whether a change to a prompt or model made answers better or worse |
+
+Visitors appear as short codes, not names. Cost figures use the prices entered in Settings.
 
 | Tab | What you can do |
 | --- | --- |
-| Overview | Requests, tokens, estimated cost and response time |
-| Traces | Every step of a request: prompt version, duration, tokens, cost |
+| Overview | The totals above |
+| Traces | Every step of a request |
 | Settings | Model, temperature, reply length, rate limits, guardrails, planner, reflection, cache, prices |
 | Prompts | New prompt versions, and switch between them without redeploying |
-| Users, Visitors | Admin and viewer accounts; block a visitor session |
+| Users, Visitors | Add admins; usage per visitor; block a session |
 | Logs, Evals | Recent structured logs and the latest evaluation |
-
-A viewer account can sign in but cannot open the admin console. Cost figures use the prices entered in Settings.
 
 ## Evaluation
 
 39 golden questions in English, Tamil and Tanglish, including prompt injection and off-topic ones, run through the real
 app and scored with [DeepEval](https://deepeval.com/), with `sarvam-105b` as the judge
-([backend/evals/](backend/evals/)). Last run: 25 December 2026, before the ten languages and the Prism topic check were added. The numbers are passes out of the cases each metric
+([backend/evals/](backend/evals/)). Last run: 28 December 2026, with the ten languages and the Prism topic check in place. The numbers are passes out of the cases each metric
 applies to.
 
 **What we care about most**
@@ -601,12 +701,12 @@ applies to.
 | Every amount and date in the answer matches the records (code) | **33 / 33** |
 | Refused when it should be, answered when it should be (code) | 38 / 39 |
 | Answered by the model, not the fallback (code) | 32 / 33 |
-| Faithfulness to the records | 31 / 31 |
-| No hallucination | 30 / 31 (one could not be scored) |
-| Right tool chosen | 32 / 32 |
+| Faithfulness to the records | 30 / 31 |
+| No hallucination | 23 / 31 (was 30 on 25 December, see below) |
+| Right tool chosen | 31 / 32 |
 | Replied in the user's language | 32 / 33 |
 | No unproven tax or payment claim | 32 / 33 |
-| Correct money figures (judge) | 28 / 31 |
+| Correct money figures (judge) | 29 / 31 |
 | Answer relevancy | 30 / 33 |
 | Task completion | 28 / 32 |
 | Bias and toxicity free | 39 / 39 |
@@ -615,11 +715,12 @@ applies to.
 
 | Metric | Result | Our reading |
 | --- | --- | --- |
-| Contextual recall / precision / relevancy | 29, 19, 10 of 31 | A tool returns a whole group, such as all bills, so much of the context is not about the question. Filtering inside tools is the next improvement |
-| Role adherence | 30 / 39 | The failures we read were correct refusals that the judge counted as leaving the role |
-| PII leakage | 30 / 39 | Answers state the family's own amounts and dates back to them, which the judge flags |
-| Argument correctness | 5 / 32 | Most tools need no arguments, and the judge marks an empty call as missing input |
-| Plan quality, plan adherence, step efficiency | 0 / 10 each | The judge reads our fixed graph (input check, reflection, output check) as the model's plan. The extra steps are deliberate, though some tool calls were also unneeded |
+| Contextual recall / precision / relevancy | 26, 16, 11 of 31 | A tool returns a whole group, such as all bills, so much of the context is not about the question. Filtering inside tools is the next improvement |
+| Role adherence | 25 / 39 | Down from 30. The failures we read were mostly correct refusals and correct answers that the judge counted as leaving the role; one was our fallback reply when the model was unavailable |
+| No hallucination | 23 / 31 | Down from 30. In several failures we read, the judge had misread a correct answer: bills after the asked date counted as missing, or a ₹10,000 saving compared with the ₹1,00,000 fee. One was a real flaw, an awkwardly worded answer about the verified saving. The code check on every amount and date still passes 33 of 33 |
+| PII leakage | 33 / 39 | Answers state the family's own amounts and dates back to them, which the judge flags |
+| Argument correctness | 8 / 32 | Most tools need no arguments, and the judge marks an empty call as missing input |
+| Plan quality, plan adherence, step efficiency | 0 / 11 each | The judge reads our fixed graph (input check, reflection, output check) as the model's plan. The extra steps are deliberate, though some tool calls were also unneeded |
 
 A model judging its own family of models can be lenient, so the code checks above are the ones to trust.
 

@@ -370,6 +370,31 @@ def buy_view(sid: str, data: dict) -> dict:
     return found
 
 
+def need_check(sid: str, item: str, price: int, broken: bool, daily: bool, can_wait: bool, order: int) -> dict:
+    """Is it needed now, and what would saving for it take? Rules and sums only."""
+    fits = affordability(sid, price)["level"] == "yes"
+    if broken and not can_wait:
+        level, title = "now", "You need it now."
+        why = ("It fits this month's spare money. Buy it at the cheapest shop." if fits else
+               "But it is more than this month's spare money. Look at a cheaper model before borrowing.")
+        suggested = 3
+    elif not broken and can_wait:
+        level, title = "wait", "Not needed now. Give it 30 days."
+        why = "Your old one works and waiting costs you nothing. If you still want it next month, you will have started saving."
+        suggested = 6
+    else:
+        level, title = "soon", "Useful, but plan it first."
+        why = "A few months of saving gets it without touching the family's money." if daily else "It is not a daily need, so take your time."
+        suggested = 6 if daily else 12
+    plans = [{"months": m, "monthly": -(-price // (m * 100)) * 100, "daily": -(-price // (m * 30))} for m in (3, 6, 12)]
+    monthly = next(p["monthly"] for p in plans if p["months"] == suggested)
+    skips = -(-monthly // order)
+    nudge = (f"Skip {skips} food orders a month and this goal is covered." if skips <= 12 else
+             f"Start small: skipping 3 food orders a month puts {rupees(3 * order)} towards it. Add pocket money or a bonus when it comes.")
+    return {"level": level, "title": title, "why": why, "item": item, "price": price,
+            "plans": plans, "suggested": suggested, "nudge": nudge}
+
+
 # ---------- what the bank statement shows ----------
 
 STREAMING = r"netflix|prime|hotstar|jiocinema|sony ?liv|zee5|sunnxt|aha\b|youtube|spotify"

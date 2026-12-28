@@ -7,7 +7,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
-from .. import agents, limits, prices, sarvam, settings, smart, trace
+from .. import agents, limits, prices, sarvam, settings, smart, trace, vibe
 from .documents import check_upload
 
 router = APIRouter()
@@ -303,6 +303,21 @@ def remove_offer(item_id: str, request: Request):
 
 class Find(BaseModel):
     query: str = Field(min_length=3, max_length=80)
+
+
+class Need(BaseModel):
+    broken: bool
+    daily: bool
+    can_wait: bool
+
+
+@router.post("/smart/need")
+def need(body: Need, request: Request):
+    sid = request.state.sid
+    found = smart.buy_view(sid, smart.load(sid))
+    if not found["offers"]:
+        raise HTTPException(409, "Compare a price first.")
+    return smart.need_check(sid, found["item"], found["offers"][0]["pay"], body.broken, body.daily, body.can_wait, vibe.ORDER)
 
 
 @router.post("/smart/offers/find", dependencies=[Depends(limits.ai_call)])

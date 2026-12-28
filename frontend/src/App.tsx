@@ -55,8 +55,10 @@ export function App() {
         <div className="app-bar">
           <SampleDataNotice lang={lang} />
           <LanguagePicker value={language} onChange={setLanguage} />
+          <a className="admin-switch" href={route.id === "admin" ? "#home" : "#admin"} aria-pressed={route.id === "admin"}>
+            <Icon name="shield-check" size={16} />{route.id === "admin" ? words(lang)("Back to app", "செயலிக்குத் திரும்பு") : <><span className="wide">{words(lang)("Switch to admin", "Admin பார்வை")}</span><span className="narrow">Admin</span></>}</a>
           <Account lang={lang} route={route.id} onTour={() => setTour(0)} onSignOut={() => {
-            sessionStorage.removeItem("entered"); sessionStorage.removeItem("role"); sessionStorage.removeItem("popup"); setEntered(false);
+            sessionStorage.removeItem("entered"); sessionStorage.removeItem("popup"); setEntered(false);
             fetch("/api/admin/logout", { method: "POST" });
           }} />
         </div>
@@ -82,8 +84,6 @@ function Account({ lang, route, onSignOut, onTour }: { lang: "en" | "ta"; route:
         <button type="button" onClick={(e) => { e.currentTarget.closest("details")!.open = false; onTour(); }}><Icon name="eye" size={16} />{t("Take the tour", "வழிகாட்டி")}</button>
         <a href="#how"><Icon name="sparkles" size={16} />{t("How it works", "எப்படி வேலை செய்கிறது")}</a>
         <a href="#settings"><Icon name="settings" size={16} />{t("Settings", "அமைப்புகள்")}</a>
-        {sessionStorage.getItem("role") === "admin" &&
-          <a href="#admin"><Icon name="shield-check" size={16} />{t("Admin console", "Admin")}</a>}
         <button type="button" onClick={onSignOut}><Icon name="arrow-left-right" size={16} />{t("Sign out", "வெளியேறு")}</button>
       </div>
     </details>

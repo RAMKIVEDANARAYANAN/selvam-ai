@@ -16,8 +16,11 @@ DOCS = {
                             "Payment date: 10 January 2027", "Towards: Annual tuition fee (full payment with discount)", "Paid by: UPI"],
     "donation_receipt.png": ["DONATION RECEIPT", "Received from: Sample Donor", "Amount: Rs 5,000", "Date: 12 December 2026",
                              "Purpose: Anna Prasadam donation", "Paid by: UPI"],
+    "payslip.png": ["Payslip for November 2026     Employee: Sample Person", "Basic pay: Rs 50,000     House rent allowance: Rs 20,000",
+                    "Other allowances: Rs 15,000     Gross pay: Rs 85,000", "Provident fund: Rs 6,000     Income tax (TDS): Rs 4,500",
+                    "Professional tax: Rs 200     Total deductions: Rs 10,700", "Net pay: Rs 74,300"],
 }
-NAMES = {"donation_receipt.png": "Sample Temple Trust (SAMPLE)",
+NAMES = {"donation_receipt.png": "Sample Temple Trust (SAMPLE)", "payslip.png": "Sample Infotech Pvt Ltd (SAMPLE)",
          "electricity_bill.png": "Sample Power Board (SAMPLE)", "card_statement.png": "Sample Travel Card (SAMPLE)"}
 
 
