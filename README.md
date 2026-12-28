@@ -28,6 +28,9 @@ English notice. It reads your papers, tells you what is due, finds where you can
 | 🔎 | **Search by meaning** | Find a payment by typing in any Indian language |
 | 🌐 | **Ten Indian languages** | Screens, answers and voice, plus English ([see all eleven](#one-family-app-eleven-languages)) |
 | 🧾 | **TaxSaathi** | Donation and payment receipts in one place |
+| 💳 | **Card points and perks** | What points are worth, when they lapse, what they take off the trip goal, and which card to use |
+| 🛡️ | **Scam check** | Paste or snap a suspicious message and see or hear the warning signs |
+| ✨ | **Save smarter** | No-cost EMI and loan prepayment checks, avoidable charges, a yearly expense pot, warranties and forgotten money |
 
 `8 Sarvam products in the app` · `3 more in support` · `10 Indian languages and English` · `Voice in, voice out`
 
@@ -122,6 +125,11 @@ A receipt verifies a saving only if the organisation and discounted amount match
 
 ![Ask Selvam](docs/screenshots/ask.png)
 
+**Talking to Selvam.** Tap the microphone once and speak: recording stops when you pause and the question is sent.
+*Voice chat* reads each answer aloud and listens again. Questions and answers work in English, ten Indian languages
+and Tanglish; a question in a language other than Tamil is put into English for the agents and the safety checks, and
+the answer is translated back.
+
 ### Say or snap an expense, and set budgets
 
 Say "petrol 500", type "டீக்கு 100 ரூபாய்", or photograph a receipt. Selvam proposes the amount, shop and category,
@@ -159,6 +167,27 @@ statement, a spending review.
 - **TaxSaathi:** donation and payment receipts in one place, marked "eligibility needs checking".
 
 ![Investments](docs/screenshots/investments.png)
+
+### Save smarter
+
+One screen with four tabs. Every figure is worked out in code.
+
+| Tab | What it does |
+| --- | --- |
+| **Card points** | Cashback or travel value of each card's points, expiry warnings, perks, annual fee against rewards, the best card for each kind of spending, and what the points would take off the monthly amount for the foreign trip. A card statement can be read by Sarvam Vision into a draft |
+| **Check first** | Scam signs in a message or screenshot (plain rules, with Sarvam 105B able to add a warning but never to clear one); the real cost of a no-cost EMI including GST and fees; months and interest saved by paying a loan early |
+| **Find savings** | Subscriptions, price rises and avoidable bank charges from your statement; spare money that could earn more; an electricity slab watch |
+| **Keep track** | Yearly expenses split into monthly amounts; return and warranty dates; where to search for unclaimed deposits, PF, insurance and dividends |
+
+Cards, point values, electricity slabs and interest rates are sample figures. The scam check never says a message is safe.
+
+### Money Twin
+
+On **Money Decisions**, the household's money is projected month by month for three years, with and without life
+changes: a car, a job break, a salary rise, a new baby, or paying extra on a loan. It shows when money would get
+tight and how far each goal moves. Ask in your own words ("What if we buy an 8 lakh car next June?"): Sarvam 105B
+turns the question into an event, you confirm it, and code does the projection. It is a projection from stated
+assumptions, not a forecast.
 
 ### One family app, eleven languages
 
@@ -537,7 +566,7 @@ backend/app/
   guardrails.py     input and output checks
   resilience.py     timeouts, retries, circuit breakers
   fallback.py       answers without the model
-  calc, coach, planner, statement, money, invest, report   money rules (plain code)
+  calc, coach, planner, statement, money, invest, smart, report   money rules (plain code)
   auth, settings, trace, logs                               operations
   features/         one module per area of the API, loaded automatically
 backend/tests/      tests; Sarvam is replaced, so they use no credit
@@ -558,8 +587,9 @@ Interactive documentation is at `/docs`.
 | Languages | `POST /api/translate` |
 | Documents | `GET /api/documents`, `POST /api/documents`, `/documents/stream`, `/documents/{id}/confirm` |
 | Bills and savings | `/api/home`, `/api/obligations/{id}`, `/api/opportunities/{id}`, `/api/decisions/compare` |
+| Save smarter | `/api/smart`, `/smart/cards`, `/smart/scam`, `/smart/emi`, `/smart/prepay`, `/smart/power`, `/smart/pot`, `/smart/warranties`, `/smart/forgotten/{id}` |
 | Money | `/api/transactions`, `/spending`, `/budgets`, `/expenses`, `/expenses/read`, `/expenses/hear`, `/transactions/search`, `/expenses/photo`, `/statement` |
-| Planning | `/api/plan`, `/plan/goals`, `/plan/profile`, `/report/plan.pdf`, `/safe-to-save`, `/what-if`, `/nudges` |
+| Planning | `/api/plan`, `/plan/goals`, `/plan/profile`, `/report/plan.pdf`, `/safe-to-save`, `/twin`, `/twin/read`, `/what-if`, `/nudges` |
 | Reminders | `/api/reminders`, `/reminders/subscribe`, `/reminders/send`, `/reminders/run` |
 | Other | `/api/investments`, `/tax`, `/family`, `/goals`, `/reset`, `/health`, `/api/admin/*` |
 

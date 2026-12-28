@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, useApi, type ScreenProps } from "../api";
-import { ActionTimeline, ApprovalPanel, Button, MetricCard, OpportunityCard, Tabs } from "../ds";
+import { ActionTimeline, ApprovalPanel, Button, Icon, MetricCard, OpportunityCard, Tabs } from "../ds";
 import { EmptyFolder, Tick } from "../illustrations";
 import { useCountUp } from "../motion";
 import { Nudges, SafeToSave } from "../nudge";
@@ -28,6 +28,12 @@ export default function Save({ lang, go }: ScreenProps) {
           <MetricCard label={t("Verified savings", "உறுதியான சேமிப்பு")} value={verified} state="verified" evidence={t("Proof on file", "ஆதாரம் உள்ளது")} lang={lang} />
         </div>
         <SafeToSave lang={lang} />
+        <div className="sv-card safe-strip">
+          <Icon name="sparkles" size={22} />
+          <span className="step-text"><strong>{t("Save smarter", "புத்திசாலி சேமிப்பு")}</strong>
+            <span className="note">{t("Card points, scam and EMI checks, loan prepayment and more.", "Card points, மோசடி சோதனை, EMI, கடன் மற்றும் பல.")}</span></span>
+          <Button variant="secondary" onClick={() => go("smart")}>{t("Open", "திற")}</Button>
+        </div>
         <Tabs label="Savings by state" value={tab} onChange={setTab}
           items={[{ id: "all", label: t("All", "அனைத்தும்"), count: all.length }, ...STATES.map((s) => ({ id: s, label: t(NAMES[s], NAMES_TA[s]), count: all.filter((o) => o.state === s).length }))]} />
         {openId && <Action key={openId} lang={lang} id={openId} go={go} onChange={home.reload} />}

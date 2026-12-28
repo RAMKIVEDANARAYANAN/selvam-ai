@@ -21,7 +21,7 @@ export const STOPS: Stop[] = [
   { route: "investments", target: "[data-tour=invest]", title: ["Investments", "முதலீடுகள்"],
     text: ["Mutual funds, FD, RD, NPS and shares in one place, a warning when a SIP is missed, and sample rates for FD, equity, gold and silver.", "அனைத்து முதலீடுகளும் ஒரே இடத்தில்."] },
   { route: "ask", target: "[data-tour=ask]", title: ["Ask Selvam", "செல்வத்திடம் கேள்"],
-    text: ["Type or speak in English, Tamil or Tanglish. Agents use tools on your records, and every amount and date is checked.", "English, தமிழ், Tanglish-ல் கேளுங்கள்."],
+    text: ["Type or speak in English, ten Indian languages or Tanglish. Agents use tools on your records, and every amount and date is checked.", "English, 10 இந்திய மொழிகள், Tanglish-ல் கேளுங்கள்."],
     tryIt: ["Press the question about this week and savings, then open How Selvam worked this out.", "இந்த வாரம் மற்றும் சேமிப்பு கேள்வியை அழுத்துங்கள்."] },
   { route: "how", target: "[data-tour=flow]", title: ["Behind each answer", "பதிலுக்குப் பின்னால்"],
     text: ["The path a question takes: checks, planner, agents, writer and reflection. Agents can never pay or approve.", "ஒரு கேள்வி செல்லும் பாதை."] },

@@ -6,7 +6,7 @@ import { Page, words } from "../ui";
 
 type Node = { id: string; icon: string; name: [string, string]; text: [string, string] };
 const STAGES: Node[][] = [
-  [{ id: "question", icon: "message-circle", name: ["Your question", "உங்கள் கேள்வி"], text: ["Typed or spoken, in English, Tamil or Tanglish.", "English, தமிழ் அல்லது Tanglish-ல் எழுதலாம், பேசலாம்."] }],
+  [{ id: "question", icon: "message-circle", name: ["Your question", "உங்கள் கேள்வி"], text: ["Typed or spoken, in English, ten Indian languages or Tanglish.", "English, 10 இந்திய மொழிகள் அல்லது Tanglish-ல் எழுதலாம், பேசலாம்."] }],
   [{ id: "guard", icon: "shield-check", name: ["Input check", "உள்ளீடு சோதனை"], text: ["Code turns away tricks, abuse and unrelated questions.", "தவறான கேள்விகளை code தடுக்கிறது."] }],
   [{ id: "plan", icon: "target", name: ["Planner", "திட்டமிடுபவர்"], text: ["Decides which specialists are needed. Simple questions skip it.", "எந்த agents தேவை என்று முடிவு செய்கிறது."] }],
   [

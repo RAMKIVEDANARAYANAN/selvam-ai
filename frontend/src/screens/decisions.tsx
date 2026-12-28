@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api, useApi, type ScreenProps } from "../api";
 import { Button, ComparisonTable, DecisionSimulator } from "../ds";
 import { inr, Page, words } from "../ui";
-import { WhatIf } from "../whatif";
+import { MoneyTwin } from "../twin";
 
 const EXAMPLE = { fee: 100000, discount: 10, pay_on: "2027-01-15", instalments: ["2027-01-15", "2027-04-15", "2027-07-15", "2027-10-15"] };
 
@@ -32,7 +32,7 @@ export default function Decisions({ lang, param, go }: ScreenProps) {
           ]} />}
         {result && <p className="note">Waiting would need a return of more than {result.breakEven}% a year to beat the discount.</p>}
         {found && <div className="row"><Button onClick={() => go("save")}>{t("Go to approval", "ஒப்புதலுக்குச் செல்")}</Button></div>}
-        <WhatIf lang={lang} />
+        <MoneyTwin lang={lang} />
       </>}
     </Page>
   );

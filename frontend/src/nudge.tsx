@@ -32,8 +32,8 @@ export function Popup({ lang, go }: { lang: Lang; go: (to: string) => void }) {
     return () => removeEventListener("keydown", onKey);
   }, []);
   if (!open || !data) return null;
-  const { bills, sips } = data.reminders;
-  const due = !stage && bills.length + sips.length > 0;
+  const { bills, sips, smart = [] } = data.reminders;
+  const due = !stage && bills.length + sips.length + smart.length > 0;
   const nudge = data.nudges[0];
   const lastDay = (days: number) => days === 0 ? t("Last date is today", "இன்றே கடைசி நாள்")
     : days === 1 ? t("Last date is tomorrow", "நாளை கடைசி நாள்") : t(`${days} days left`, `${days} நாள் உள்ளது`);
@@ -49,6 +49,7 @@ export function Popup({ lang, go }: { lang: Lang; go: (to: string) => void }) {
             <span>{t("Pay by", "கடைசி நாள்")} {fmtDate(b.due)} · {lastDay(b.days)}{b.late_fee ? ` · ${inr(b.late_fee)} ${t("late fee after", "தாமதக் கட்டணம்")}` : ""}</span>
           </li>)}
           {sips.map((s: any) => <li key={s.name} className="urgent"><strong>{s.title}</strong><span>{s.text}</span></li>)}
+          {smart.map((s: any) => <li key={s.id}><strong>{s.title}</strong><span>{s.text}</span></li>)}
         </ul>
         <div className="row"><Button onClick={() => close(bills.length ? "obligations" : "investments")}>{t("See and pay", "பார்")}</Button>
           <Button variant="quiet" onClick={() => close()}>{t("Later", "பிறகு")}</Button></div>

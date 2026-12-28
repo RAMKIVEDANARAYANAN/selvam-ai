@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
-from .. import coach
+from .. import coach, smart
 
 router = APIRouter()
 
@@ -25,4 +25,4 @@ def what_if(s: Scenario, request: Request):
 
 @router.get("/nudges")
 def nudges(request: Request):
-    return {"nudges": coach.NUDGES, "note": coach.NOTE, "reminders": coach.reminders(request.state.sid)}
+    return {"nudges": coach.NUDGES, "note": coach.NOTE, "reminders": {**coach.reminders(request.state.sid), "smart": smart.alerts(request.state.sid)}}

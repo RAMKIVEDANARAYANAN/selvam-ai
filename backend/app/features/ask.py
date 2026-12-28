@@ -173,6 +173,18 @@ class Question(BaseModel):
     lang: str = Field("en", max_length=5)
 
 
+def in_english(question: str, lang: str) -> str:
+    """The topic checks and the agents work best in English, so other languages are put into English first.
+    Tamil and Tanglish are understood as they are."""
+    if lang in ("en", "ta") or question.isascii():
+        return question
+    try:
+        return sarvam.to_english(question, translate.LANGUAGES[lang][1]) or question
+    except Exception:
+        log.exception("The question could not be translated")
+        return question
+
+
 def answer_question(question: str, sid: str, listener=None, chosen: str = "en") -> dict:
     lang = language_of(question, chosen)
     # Tamil and Tanglish are written by the model itself; other languages are translated from English.
@@ -182,7 +194,7 @@ def answer_question(question: str, sid: str, listener=None, chosen: str = "en") 
         wanted = reply_language("\u0B85")
     with trace.start("ask", sid, question, listener) as t:
         data, cards = records(sid)
-        result = agents.run(question, sid, data, wanted, SYSTEM)
+        result = agents.run(in_english(question, lang), sid, data, wanted, SYSTEM)
         answer = clean(result["answer"], cards) if result["answer"] else ""
         if answer and not direct and lang != "en":
             answer = translate.one(answer, lang) or answer

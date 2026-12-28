@@ -59,7 +59,7 @@ export function App() {
           }} />
         </div>
         <nav className="app-more" aria-label="More">
-          {["documents", "investments", "family", "transactions", "goals", "reports", "settings"].map((id) => <a key={id} href={`#${id}`}>{id}</a>)}
+          {["smart", "documents", "investments", "family", "transactions", "goals", "reports", "settings"].map((id) => <a key={id} href={`#${id}`}>{id === "smart" ? "Save smarter" : id}</a>)}
         </nav>
         {Screen ? <Screen key={route.id} lang={lang} param={route.param} go={go} />
           : <Page title="Coming soon"><p className="note">This screen is not built yet.</p></Page>}
