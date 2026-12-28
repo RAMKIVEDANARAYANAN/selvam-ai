@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { addStep, api, stream, useApi, type ScreenProps, type Step } from "../api";
 import { chosen } from "../i18n";
 import { Steps } from "../steps";
+import { Says, Working } from "../mascot";
 import { AiStrip, AiTag } from "../ai";
 import { ChatMessage, EvidenceCard, IconButton } from "../ds";
 import { Page } from "../ui";
@@ -88,7 +89,7 @@ export default function Ask({ lang }: ScreenProps) {
       <AiStrip busy={busy} title={busy ? (lang === "ta" ? "AI யோசிக்கிறது" : "AI is thinking") : (lang === "ta" ? "AI உதவியாளர்" : "AI assistant")}
         text={lang === "ta" ? "Agents உங்கள் பதிவுகளைப் படித்து, ஒவ்வொரு தொகையையும் சரிபார்க்கின்றன." : "Agents read your records, and every amount and date is checked."} />
       <div className="chat" aria-live="polite">
-        <ChatMessage lang="en">Ask about your bills and savings. Type, or tap the microphone and speak in your language.</ChatMessage>
+        <Says><p><strong>{lang === "ta" ? "வணக்கம், நான் உங்கள் செல்வம்!" : "Hey, I'm your Selvam!"}</strong></p><p>Ask about your bills and savings. Type, or tap the microphone and speak in your language.</p></Says>
         {messages.map((m, i) => <div key={i} className="stack">
           <div className="stack" translate="no">
           <ChatMessage from={m.from} lang={isTamil(m.text) ? "ta" : "en"}
@@ -99,7 +100,7 @@ export default function Ask({ lang }: ScreenProps) {
           {m.from === "selvam" && <div className="row"><button type="button" className="sv-link" onClick={() => listen(m.text)}>Listen</button></div>}
         </div>)}
         {busy && (live.length ? <Steps steps={live} lang={lang} open live />
-          : <p className="note" role="status">Selvam is working…</p>)}
+          : <Working mood="think" lines={["Let me check your records", "Going through your bills", "Double-checking the figures"]} />)}
       </div>
       <div className="ask-bar" data-tour="ask">
         {error && <p className="note error" role="alert">{error}</p>}

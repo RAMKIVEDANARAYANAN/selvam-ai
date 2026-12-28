@@ -1,23 +1,24 @@
 """Sample investments, market figures and the alerts and general guidance worked out from them.
 
-There is no live market feed built in: figures are samples unless MARKET_DATA_URL points to one."""
+The holdings are samples. Prices are fetched when a SerpApi key is set (quotes.py) and are samples otherwise.
+FD rates are a dated table kept by hand below. MARKET_DATA_URL, if set, replaces both."""
 import json
 import logging
 import time
 import urllib.request
 from datetime import date
 
-from . import config
+from . import config, quotes
 from .fallback import rupees
 
 log = logging.getLogger("selvam")
 
 HOLDINGS = [
-    {"kind": "Mutual fund", "name": "Sample Index Fund", "invested": 120000, "value": 134500, "note": "SIP ₹5,000 on the 5th"},
-    {"kind": "Mutual fund", "name": "Sample Short Duration Debt Fund", "invested": 60000, "value": 63200, "note": "SIP ₹2,000 on the 10th"},
-    {"kind": "Fixed deposit", "name": "Sample Bank A, 1 year", "invested": 100000, "value": 103650, "rate": 6.6, "note": "Matures 14 Jun 2027"},
-    {"kind": "Recurring deposit", "name": "Sample Bank B", "invested": 36000, "value": 37350, "rate": 6.8, "note": "₹3,000 on the 5th, matures 5 Dec 2027"},
-    {"kind": "NPS", "name": "NPS Tier I (sample)", "invested": 90000, "value": 104200, "note": "₹5,000 on the 10th"},
+    {"kind": "Mutual fund", "name": "Sample Index Fund", "invested": 120000, "value": 134500, "note": "SIP ₹5,000 on the {sip_a}"},
+    {"kind": "Mutual fund", "name": "Sample Short Duration Debt Fund", "invested": 60000, "value": 63200, "note": "SIP ₹2,000 on the {sip_b}"},
+    {"kind": "Fixed deposit", "name": "Sample Bank A, 1 year", "invested": 100000, "value": 103650, "rate": 6.6, "note": "Matures {fd_end}"},
+    {"kind": "Recurring deposit", "name": "Sample Bank B", "invested": 36000, "value": 37350, "rate": 6.8, "note": "₹3,000 on the {sip_a}, matures {rd_end}"},
+    {"kind": "NPS", "name": "NPS Tier I (sample)", "invested": 90000, "value": 104200, "note": "₹5,000 on the {sip_b}"},
     {"kind": "Equity", "name": "Sample Industries, 20 shares", "invested": 28000, "value": 31400, "note": "Price can fall as well as rise"},
     {"kind": "Equity", "name": "Sample Technologies, 15 shares", "invested": 24000, "value": 22150, "note": "Price can fall as well as rise"},
 ]
@@ -32,21 +33,49 @@ SIPS = [
     {"name": "NPS contribution", "kind": "NPS", "amount": 5000, "next": "2027-01-10", "status": "on time"},
 ]
 
-MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-SAMPLE_MARKET = {
-    "fd_rates": [{"bank": "Sample Bank A", "one_year": 6.6, "three_years": 6.9},
-                 {"bank": "Sample Bank B", "one_year": 6.9, "three_years": 7.1},
-                 {"bank": "Sample Small Finance Bank", "one_year": 7.6, "three_years": 7.9},
-                 {"bank": "Sample Post Office", "one_year": 6.9, "three_years": 7.1}],
-    "trends": [{"name": "Equity index", "unit": "points", "values": [24100, 24650, 24300, 25200, 25050, 25600]},
-               {"name": "Gold, 10 grams", "unit": "₹", "values": [114000, 116500, 120800, 125300, 123200, 126000]},
-               {"name": "Silver, 1 kg", "unit": "₹", "values": [137700, 134100, 142200, 152200, 146400, 150200]}],
-}
+def holdings() -> list[dict]:
+    """The sample holdings, with the days and dates in their notes moved to match today."""
+    def nth(day: str) -> str:
+        n = date.fromisoformat(config.sample(day)).day
+        return f"{n}{'th' if 10 < n < 14 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+    def on(day: str) -> str:
+        d = date.fromisoformat(config.sample(day))
+        return f"{d.day} {d:%b %Y}"
+
+    words = {"sip_a": nth("2027-01-05"), "sip_b": nth("2027-01-10"), "fd_end": on("2027-06-14"), "rd_end": on("2027-12-05")}
+    return [{**h, "note": h["note"].format(**words)} for h in HOLDINGS]
+
+
+def sips() -> list[dict]:
+    return [{**s, **{k: config.sample(s[k]) for k in ("next", "missed_on") if k in s}} for s in SIPS]
+
+
+def months() -> list[str]:
+    """The last six months, for the price charts."""
+    now = date.fromisoformat(config.DEMO_TODAY)
+    return [date(2000, (now.month - 1 - back) % 12 + 1, 1).strftime("%b") for back in range(5, -1, -1)]
+# Deposits below ₹3 crore, general public, early withdrawal allowed. Update the rates and the date together.
+# "official" says whether the figure was read on the bank's own page or in a news report.
+FD_AS_OF = "2026-12-28"
+FD_RATES = [
+    {"bank": "State Bank of India", "one_year": 6.5, "three_years": 6.3, "official": False,
+     "url": "https://upstox.com/news/personal-finance/investing/state-bank-of-india-hikes-fixed-deposit-rates-by-up-to-30-bps-check-revised-sbi-fd-interest-rates-for-general-and-senior-citizens-effective-15-december-2026/article-205028/"},
+    {"bank": "ICICI Bank", "one_year": 6.25, "three_years": 6.45, "official": True,
+     "url": "https://www.icici.bank.in/personal-banking/deposits/fixed-deposit/fd-interest-rates"},
+    {"bank": "Post Office (until 31 Dec 2026)", "one_year": 6.9, "three_years": 7.1, "official": False,
+     "url": "https://www.indianpaycalculator.in/govt-news/post-office-time-deposit-rates-oct-dec-2026"},
+]
+SAMPLE_TRENDS = [
+    {"name": "Equity index", "unit": "points", "values": [24100, 24650, 24300, 25200, 25050, 25600]},
+    {"name": "Gold ETF, 1 unit", "unit": "₹", "values": [114, 116.5, 120.8, 125.3, 123.2, 126]},
+    {"name": "Silver ETF, 1 unit", "unit": "₹", "values": [137.7, 134.1, 142.2, 152.2, 146.4, 150.2]},
+]
 _live = {"at": 0.0, "data": None}
 
 
 def market() -> dict:
-    """A feed in the same shape as SAMPLE_MARKET, if configured; otherwise the samples."""
+    """"sample" and "as_of" describe the price trends; "fd_sample" and "fd_as_of" the deposit rates."""
     if config.MARKET_DATA_URL:
         if not _live["data"] or time.monotonic() - _live["at"] > 3600:
             try:
@@ -56,14 +85,17 @@ def market() -> dict:
             except Exception:
                 log.warning("Market feed could not be read")
         if _live["data"]:
-            return {**_live["data"], "months": MONTHS, "sample": False}
-    return {**SAMPLE_MARKET, "months": MONTHS, "as_of": config.DEMO_TODAY, "sample": True}
+            feed = _live["data"]
+            return {**feed, "months": months(), "sample": False, "fd_sample": False, "fd_as_of": feed["as_of"]}
+    found = quotes.latest()
+    prices = {**found, "sample": False} if found else {"trends": SAMPLE_TRENDS, "as_of": config.DEMO_TODAY, "sample": True}
+    return {**prices, "months": months(), "fd_rates": FD_RATES, "fd_as_of": FD_AS_OF, "fd_sample": False}
 
 
 def alerts() -> list[dict]:
     today = date.fromisoformat(config.DEMO_TODAY)
     found = []
-    for sip in SIPS:
+    for sip in sips():
         if sip["status"] != "missed":
             continue
         when, due = date.fromisoformat(sip["missed_on"]), date.fromisoformat(sip["next"])

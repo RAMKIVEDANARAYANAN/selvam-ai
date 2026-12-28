@@ -7,7 +7,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
-from .. import agents, limits, sarvam, settings, smart, trace
+from .. import agents, limits, prices, sarvam, settings, smart, trace
 from .documents import check_upload
 
 router = APIRouter()
@@ -33,7 +33,7 @@ def view(sid: str) -> dict:
     return {**smart.cards_view(sid, data), "pot": smart.pot_view(data["pot"]),
             "warranties": [smart.warranty_view(w) for w in data["warranties"]],
             "forgotten": smart.forgotten_view(data["found"]), "findings": smart.findings(sid),
-            "idle": smart.idle_money(sid), "alerts": smart.alerts(sid)}
+            "idle": smart.idle_money(sid), "alerts": smart.alerts(sid), "buy": smart.buy_view(sid, data)}
 
 
 @router.get("/smart")
@@ -127,6 +127,9 @@ class Message(BaseModel):
 
 
 def check_message(sid: str, text: str) -> dict:
+    data = smart.load(sid)
+    data["scam_checks"] = data.get("scam_checks", 0) + 1  # only the count is kept, for a badge
+    smart.save(sid, data)
     signs = smart.scam_signs(text)
     hidden = re.sub(r"\d{6,}", "xxxx", text)  # account and phone numbers are not sent on or traced
     try:
@@ -241,6 +244,79 @@ def read_bill(file: UploadFile, request: Request):
     found = read_photo(request, file, "Read purchase bill")
     return {"name": str(found.get("purpose") or "")[:60], "shop": str(found.get("provider") or "")[:80],
             "bought": str(found.get("date") or "")[:10]}
+
+
+OFFER_SCHEMA = {"type": "object", "properties": {
+    "product": {"type": "string", "description": "Name and variant of the product"},
+    "store": {"type": "string", "description": "Shop or shopping app shown"},
+    "price": {"type": "number", "description": "Selling price in INR, before bank offers"},
+    "bank_discount": {"type": "number", "description": "Instant discount in INR with a bank card"},
+    "cashback": {"type": "number", "description": "Cashback in INR paid later"},
+    "delivery_fee": {"type": "number", "description": "Delivery charge in INR"}}}
+
+
+class Offer(BaseModel):
+    product: str = Field(min_length=2, max_length=80)
+    store: str = Field(min_length=1, max_length=40)
+    price: float = Field(gt=0, le=1e8)
+    discount: float = Field(0, ge=0, le=1e8)
+    cashback: float = Field(0, ge=0, le=1e8)
+    exchange: float = Field(0, ge=0, le=1e8)
+    delivery: float = Field(0, ge=0, le=1e5)
+    emi_months: int = Field(0, ge=0, le=60)
+    emi_fee: float = Field(0, ge=0, le=1e6)
+
+
+@router.post("/smart/offers")
+def add_offer(offer: Offer, request: Request):
+    if offer.discount + offer.exchange + offer.cashback >= offer.price + offer.delivery:
+        raise HTTPException(422, "Offers and exchange must be less than the price.")
+    sid = request.state.sid
+    data = smart.load(sid)
+    rows = data.get("offers") or []  # the first real price replaces the sample
+    # A second price from the same store replaces the first.
+    rows = [r for r in rows if r["store"].lower() != offer.store.lower()]
+    if len(rows) >= 8:
+        raise HTTPException(409, "Eight prices is the most. Start over to compare something else.")
+    item = offer.model_dump()
+    data["item"] = item.pop("product")
+    data["offers"] = [*rows, {**item, "id": uuid.uuid4().hex[:8]}]
+    smart.save(sid, data)
+    return view(sid)
+
+
+@router.delete("/smart/offers")
+def clear_offers(request: Request):
+    sid = request.state.sid
+    data = smart.load(sid)
+    data["offers"], data["item"] = [], ""
+    smart.save(sid, data)
+    return view(sid)
+
+
+@router.delete("/smart/offers/{item_id}")
+def remove_offer(item_id: str, request: Request):
+    if not smart.load(request.state.sid).get("offers"):
+        raise HTTPException(404, "Not found")
+    return drop(request.state.sid, "offers", item_id)
+
+
+class Find(BaseModel):
+    query: str = Field(min_length=3, max_length=80)
+
+
+@router.post("/smart/offers/find", dependencies=[Depends(limits.ai_call)])
+def find_prices(body: Find):
+    return prices.search(body.query)
+
+
+@router.post("/smart/offers/read", dependencies=[Depends(limits.ai_call)])
+def read_offer(file: UploadFile, request: Request):
+    """A draft only: the person checks it before it is compared."""
+    found = read_photo(request, file, "Read price screenshot", OFFER_SCHEMA)
+    return {"product": str(found.get("product") or "")[:80], "store": str(found.get("store") or "")[:40],
+            "price": found.get("price"), "discount": found.get("bank_discount"),
+            "cashback": found.get("cashback"), "delivery": found.get("delivery_fee")}
 
 
 class Search(BaseModel):

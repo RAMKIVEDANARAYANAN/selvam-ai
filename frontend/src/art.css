@@ -1,0 +1,43 @@
+.art { display: inline-block; vertical-align: -0.3em; overflow: visible; flex: none; }
+.art * { stroke: #123b2e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.art .g { fill: #2f9e6c; } .art .e { fill: #1d5c46; } .art .y { fill: #e2b13c; } .art .t { fill: #dcefe4; }
+.art .w { fill: #fff; } .art .r { fill: #e0705a; } .art .b { fill: #6fb6e0; } .art .s { fill: #f2c9a0; }
+.art .l, .art .ly, .art .lw, .art .lr { fill: none; stroke-width: 2.8; }
+.art .ly { stroke: #d09a1e; } .art .lw { stroke: #fff; stroke-width: 3; } .art .lr { stroke: #c4472f; }
+.art .thick { stroke-width: 4.5; }
+
+.art .pop, .art .sway, .art .spin, .art .twinkle, .art .pulse, .art .bob, .art .nudge, .art .rise, .art .turn, .art .coin-in { transform-box: fill-box; transform-origin: center; }
+.art .pop { animation: art-pop 2.8s ease-in-out infinite; }
+.art .sway { transform-origin: 50% 90%; animation: art-sway 2.6s ease-in-out infinite; }
+.art .spin { animation: art-spin 3s linear infinite; }
+.art .turn { animation: art-turn 9s linear infinite; }
+.art .twinkle { animation: art-twinkle 1.8s ease-in-out infinite; }
+.art .pulse { animation: art-pulse 1.8s ease-in-out infinite; }
+.art .bob { animation: art-bob 2.2s ease-in-out infinite; }
+.art .nudge { animation: art-nudge 2.2s ease-in-out infinite; }
+.art .rise { transform-origin: bottom; animation: art-rise 2.8s ease-out infinite; }
+.art .coin-in { animation: art-drop 2s ease-in infinite; }
+.art .draw { stroke-dasharray: 100; animation: art-draw 2.8s ease-out infinite; }
+.art .late { animation-delay: .5s; }
+.art.still * { animation: none; }
+
+/* Menus and tiles: still, except the page you are on. */
+.sv-side a .art, .sv-bottom a .art, .sv-bottom .sv-ask .art { vertical-align: middle; }
+.sv-side a:not([aria-current="page"]) .art *, .sv-bottom a:not([aria-current="page"]) .art * { animation: none; }
+.sv-tile .art { vertical-align: middle; }
+.sv-house .art { vertical-align: middle; }
+
+@keyframes art-pop { 0%, 22%, 100% { transform: translateY(0); } 11% { transform: translateY(-8%); } }
+@keyframes art-sway { 50% { transform: rotate(7deg); } }
+@keyframes art-spin { 50% { transform: scaleX(.15); } }
+@keyframes art-turn { to { transform: rotate(360deg); } }
+@keyframes art-twinkle { 50% { transform: scale(.65); opacity: .55; } }
+@keyframes art-pulse { 50% { transform: scale(1.08); } }
+@keyframes art-bob { 50% { transform: translateY(6%); } }
+@keyframes art-nudge { 50% { transform: translateX(5%); } }
+@keyframes art-rise { 0% { transform: scaleY(.3); } 40%, 100% { transform: scaleY(1); } }
+@keyframes art-drop { 0% { transform: translateY(-60%); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(90%); opacity: 0; } }
+@keyframes art-draw { from { stroke-dashoffset: 100; } 55%, to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .art * { animation: none !important; } }
+/* The side menu is dark, and the drawings have dark outlines. */
+.sv-side a .art { box-sizing: content-box; width: 24px; height: 24px; padding: 3px; border-radius: 9px; background: #fff; flex: none; }

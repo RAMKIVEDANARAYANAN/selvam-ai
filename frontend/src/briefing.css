@@ -1,0 +1,8 @@
+.summary { display: flex; flex-direction: column; gap: 10px; }
+.summary-go { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 16px; border: 2px solid var(--gold); border-radius: 18px; background: var(--gold-tint); color: var(--emerald); font: 400 14px/20px var(--font-sans); text-align: left; cursor: pointer; }
+.summary-go span { display: flex; flex-direction: column; }
+.summary-go strong { font-size: 16px; }
+.summary-go:disabled { opacity: .7; cursor: wait; }
+.summary-text { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 18px; background: var(--card); }
+.summary-text audio { width: 100%; }
+.summary-text ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }

@@ -7,8 +7,8 @@ services:
     envVars:
       - key: SARVAM_API_KEY
         sync: false
-      - key: DEMO_TODAY
-        value: "2026-12-24"
+      - key: SERPAPI_KEY  # optional: live price search
+        sync: false
       - key: DATABASE_URL
         sync: false
       - key: ADMIN_PASSWORD

@@ -1,3 +1,4 @@
+import { Bubbles, Intro } from "../play";
 import { useEffect, useState, type FormEvent } from "react";
 import { api, useApi, type ScreenProps } from "../api";
 import { Budgets } from "../budgets";
@@ -6,13 +7,13 @@ import { AddExpense } from "../expense";
 import { Statement } from "../statement";
 import { Page, Status, words } from "../ui";
 
-export default function Transactions({ lang, param }: ScreenProps) {
+export default function Transactions({ lang, param, go }: ScreenProps) {
   const t = words(lang);
   const [tab, setTab] = useState(param ?? "list");
   useEffect(() => setTab(param ?? "list"), [param]);
   return (
     <Page title={t("Transactions", "பரிவர்த்தனைகள்")} lang={lang}>
-      <Tabs label="Transactions view" value={tab} onChange={setTab}
+      <Tabs label="Transactions view" value={tab} onChange={(id) => go(`transactions/${id}`)}
         items={[{ id: "list", label: t("Transactions", "பரிவர்த்தனைகள்") }, { id: "budgets", label: t("Budgets", "Budget") }, { id: "statement", label: t("Analyse a statement", "அறிக்கை ஆய்வு") }]} />
       {tab === "statement" ? <Statement lang={lang} /> : tab === "budgets" ? <Budgets lang={lang} /> : <List lang={lang} />}
     </Page>
@@ -39,8 +40,11 @@ function List({ lang }: { lang: "en" | "ta" }) {
   }
   return (
     <>
+      <Intro title={t("Every rupee, in one place.", "ஒவ்வொரு ரூபாயும் ஒரே இடத்தில்.")}
+        text={t("Say “tea 20 rupees” or snap a receipt, and I will file it for you. Then tap a picture below to see where the money goes.", "“டீக்கு 20 ரூபாய்” என்று சொல்லுங்கள், நான் பதிவு செய்கிறேன்.")} />
       {budgets.data && <AddExpense lang={lang} categories={budgets.data.categories} onSaved={reload} />}
       <Status error={error} data={data} />
+      {data && <Bubbles rows={data.rows} chosen={q} t={t} pick={(c) => { setQ(c); setNear(undefined); }} />}
       <form className="stack" onSubmit={search}>
         <TextField label={t("Search", "தேடு")} icon="search" value={q} onChange={(e) => { setQ(e.target.value); setNear(undefined); }} />
         <div className="row"><button className="sv-link" type="submit">{t("Search by meaning, in any language", "பொருள் வைத்துத் தேடு")}</button></div>

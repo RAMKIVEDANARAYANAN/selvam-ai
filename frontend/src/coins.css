@@ -1,0 +1,18 @@
+.coin-roll { position: relative; height: 26px; overflow: hidden; flex: none; border-bottom: 2px solid var(--gold); }
+.roller { position: absolute; bottom: 0; left: 0; width: 100%; animation: roll-across 10.2s linear infinite; }
+.roller svg { display: block; animation: roll-turn 10.2s linear infinite; }
+.roller circle { fill: #e2b13c; stroke: #8a6410; stroke-width: 1.5; }
+.roller .rim { fill: none; stroke: #fff4c2; stroke-dasharray: 2 2; }
+.roller.silver circle { fill: #cfd6dc; stroke: #6b7782; }
+.roller.silver .rim { fill: none; stroke: #fff; }
+.roller text { font: 800 12px var(--font-sans); fill: #123b2e; }
+@keyframes roll-across { from { transform: translateX(-24px); } to { transform: translateX(100%); } }
+/* About one turn for each circumference travelled on a phone-wide screen. */
+@keyframes roll-turn { to { transform: rotate(1800deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .roller, .roller svg { animation: none; }
+  .roller:nth-child(2) { transform: translateX(28px); }
+  .roller:nth-child(3) { transform: translateX(56px); }
+}
+@media print { .coin-roll { display: none; } }
+.welcome-page .coin-roll { width: 100%; max-width: 420px; }

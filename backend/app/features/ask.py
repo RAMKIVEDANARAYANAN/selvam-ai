@@ -91,14 +91,15 @@ def records(sid):
     market = invest.market()
     total = invest.summary()
     out["holdings"] = [{"id": "H0", "name": "All investments", **total}] + [
-        {"id": f"H{i}", **h} for i, h in enumerate(invest.HOLDINGS, 1)]
+        {"id": f"H{i}", **h} for i, h in enumerate(invest.holdings(), 1)]
     out["sips"] = [{"id": f"P{i}", **s, "next": spoken_date(s["next"]),
                     **({"missed_on": spoken_date(s["missed_on"])} if "missed_on" in s else {})}
-                   for i, s in enumerate(invest.SIPS, 1)]
-    out["market"] = [{"id": f"M{i}", "sample": market["sample"], "as_of": spoken_date(market["as_of"]), **row}
+                   for i, s in enumerate(invest.sips(), 1)]
+    out["market"] = [{"id": f"M{i}", "sample": market["fd_sample"], "as_of": spoken_date(market["fd_as_of"]),
+                      **{k: row[k] for k in ("bank", "one_year", "three_years")}}
                      for i, row in enumerate(market["fd_rates"], 1)]
     out["market"] += [{"id": f"M{len(out['market']) + i}", "name": t["name"], "latest": t["values"][-1], "month_before": t["values"][-2],
-                       "sample": market["sample"]} for i, t in enumerate(market["trends"], 1)]
+                       "sample": market["sample"], "as_of": spoken_date(market["as_of"])} for i, t in enumerate(market["trends"], 1)]
     out["guidance"] = [{"id": f"G{i}", **g} for i, g in enumerate(invest.guidance(), 1)]
     safe = coach.safe_to_save(sid)
     out["safe_to_save"] = [{"id": "A1", "monthly_salary": safe["income"], "safe_to_save_this_month": safe["safe"],

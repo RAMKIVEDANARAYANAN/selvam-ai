@@ -1,3 +1,4 @@
+import { Art, artName } from "../art";
 import { useEffect, useState } from "react";
 import type { ScreenProps } from "../api";
 import { Button, Icon } from "../ds";
@@ -38,7 +39,7 @@ export default function How({ lang, go }: ScreenProps) {
       <ol className="flow" data-tour="flow">
         {STAGES.map((stage, i) => <li key={i} className={i === active ? "on" : ""}>
           {stage.map((n) => <div key={n.id} className="flow-node sv-card">
-            <span className="step-icon"><Icon name={n.icon} size={18} /></span>
+            <span className="step-icon">{artName(n.icon) ? <Art name={n.icon} size={26} /> : <Icon name={n.icon} size={18} />}</span>
             <span className="step-text"><strong>{say(n.name)}</strong><span className="note">{say(n.text)}</span></span>
           </div>)}
         </li>)}

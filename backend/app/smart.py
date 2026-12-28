@@ -12,6 +12,7 @@ from . import coach, config, db, planner, seed
 from .fallback import rupees
 
 SPEND_KINDS = ["fees", "groceries", "fuel", "travel", "other"]
+EMI_RATE = 15  # assumed yearly interest behind a "no-cost" EMI
 CARDS = [
     {"id": "everyday", "name": "Sample Everyday Card", "points": 12400, "expiry": "2027-01-31",
      "cashback_value": 0.25, "travel_value": 0.5, "annual_fee": 500, "yearly_rewards": 2400,
@@ -49,12 +50,25 @@ FORGOTTEN = [
 
 # ---------- what the family has stored ----------
 
+# Made-up prices, shown until the family enters its own.
+OFFERS = [
+    {"id": "a", "store": "Sample Store A", "price": 131900, "discount": 0, "cashback": 0, "exchange": 0,
+     "delivery": 0, "emi_months": 0, "emi_fee": 0},
+    {"id": "b", "store": "Sample Store B", "price": 134900, "discount": 5000, "cashback": 0, "exchange": 0,
+     "delivery": 0, "emi_months": 6, "emi_fee": 199},
+    {"id": "c", "store": "Sample Store C", "price": 133900, "discount": 0, "cashback": 2000, "exchange": 0,
+     "delivery": 99, "emi_months": 0, "emi_fee": 0},
+]
+
+
 def load(sid: str) -> dict:
     with db.connect() as con:
         row = db.one(con, "SELECT data FROM smart WHERE sid = ?", sid)
     if row:
         return json.loads(row["data"])
-    return json.loads(json.dumps({"cards": CARDS, "pot": POT, "warranties": WARRANTIES, "found": {}}))
+    cards = [{**c, "expiry": config.sample(c["expiry"])} for c in CARDS]
+    warranties = [{**w, "bought": config.sample(w["bought"])} for w in WARRANTIES]
+    return json.loads(json.dumps({"cards": cards, "pot": POT, "warranties": warranties, "found": {}}))
 
 
 def save(sid: str, data: dict):
@@ -304,6 +318,56 @@ def warranty_view(item: dict) -> dict:
 
 def forgotten_view(found: dict) -> list[dict]:
     return [{**item, "status": "todo", "amount": 0, **found.get(item["id"], {})} for item in FORGOTTEN]
+
+
+# ---------- before you buy ----------
+
+def offer_view(offer: dict) -> dict:
+    """What is paid today, what it really costs after cashback, and what an EMI would add."""
+    pay = offer["price"] + offer["delivery"] - offer["discount"] - offer["exchange"]
+    extra = 0
+    if offer["emi_months"] and pay > 0:
+        plan = emi_check(pay, 0, offer["emi_months"], offer["emi_fee"], EMI_RATE, 0)
+        extra = round(plan["gst"] + plan["fee"])
+    return {**offer, "pay": round(pay), "real": round(pay - offer["cashback"]), "emi_extra": extra}
+
+
+def affordability(sid: str, pay: int) -> dict:
+    spare = coach.safe_to_save(sid)["safe"]
+    idle = idle_money(sid)["idle"]
+    if pay <= spare:
+        level, verdict = "yes", f"It fits. This month's spare money is {rupees(spare)}, leaving {rupees(spare - pay)}."
+    elif pay <= idle:
+        level, verdict = "careful", (f"The bank has enough, but it is more than this month's spare {rupees(spare)}. "
+                                     "It comes out of money you had already saved.")
+    else:
+        level, verdict = "wait", "Not now. It would eat into money needed for this month."
+        if spare:
+            verdict += f" Putting all {rupees(spare)} of spare money aside each month gets there in {math.ceil(pay / spare)} months."
+    goal = next((g for g in planner.plan_for(sid)["goals"] if g["id"] == "trip"), None)
+    note = None
+    if goal and goal["needed"]:
+        months = round(pay / goal["needed"], 1)
+        note = f"That is as much as {months:g} months of saving for {goal['name']}."
+    return {"level": level, "verdict": verdict, "goal": note, "monthly": int(-(-pay // 600) * 100)}
+
+
+def buy_view(sid: str, data: dict) -> dict:
+    sample = data.get("offers") is None
+    offers = [offer_view(o) for o in (OFFERS if sample else data["offers"])]
+    offers.sort(key=lambda o: (o["real"], o["pay"]))
+    found = {"sample": sample, "item": "Sample phone" if sample else data.get("item", ""), "offers": offers,
+             "saving": 0, "note": None, "afford": None, "points": 0}
+    if offers:
+        best = offers[0]
+        found["afford"] = affordability(sid, best["pay"])
+        found["points"] = sum(card_view(c)["cashback"] for c in data["cards"])
+        found["saving"] = offers[-1]["real"] - best["real"]
+        listed = min(offers, key=lambda o: o["price"])
+        if listed["price"] < best["price"]:
+            found["note"] = (f"{listed['store']} shows the lowest price, but {best['store']} costs less "
+                             "after offers and delivery.")
+    return found
 
 
 # ---------- what the bank statement shows ----------

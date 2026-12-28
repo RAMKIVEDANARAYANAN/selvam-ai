@@ -1,3 +1,4 @@
+import { Working } from "./mascot";
 import { useRef, useState, type FormEvent } from "react";
 import { api } from "./api";
 import { Button, IconButton, TextField } from "./ds";
@@ -72,7 +73,7 @@ export function AddExpense({ lang, categories, onSaved }: { lang: "en" | "ta"; c
         <input ref={photo} type="file" accept="image/png,image/jpeg,application/pdf" hidden aria-label="Receipt file"
           onChange={(e) => { const f = e.target.files?.[0]; if (f) snap(f); e.target.value = ""; }} />
       </form>
-      {busy && <p className="note" role="status">{busy}</p>}
+      {busy && <Working key={busy} mood="think" lines={[busy]} />}
       {draft && <form className="stack confirm-expense" onSubmit={confirmIt} aria-label={t("Check the expense", "சரிபார்")}>
         <strong>{t("Check and confirm", "சரிபார்த்து உறுதி செய்யுங்கள்")}</strong>
         {draft.note && <p className="note">{draft.note}</p>}

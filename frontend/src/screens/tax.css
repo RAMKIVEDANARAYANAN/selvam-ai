@@ -1,0 +1,18 @@
+.tax-hero { display: flex; flex-direction: column; gap: 18px; padding: 20px; border-radius: 20px; background: var(--emerald); color: var(--on-green); }
+.tax-hero .bubble p { color: var(--ink); }
+.tax-hero .selvam .sv-arm, .tax-hero .selvam .sv-stem, .tax-hero .selvam .sv-leaf { stroke: var(--on-green); }
+.tax-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tax-steps li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 14px 8px; border-radius: 16px; background: var(--emerald-raised); }
+.tax-steps span { font-size: 32px; line-height: 40px; }
+.tax-steps small { font-size: 13px; line-height: 18px; }
+.tax-go { background: var(--gold); color: var(--emerald); }
+.tax-try { border-color: var(--emerald-line); background: none; color: var(--on-green); }
+.tax-clock { margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--gold-tint); color: var(--gold-ink); }
+.tax-ready { display: flex; align-items: center; gap: 16px; }
+.tax-ready h2 { margin: 0; }
+.paper { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border: 2px solid var(--border); border-radius: 14px; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.paper:hover { border-color: var(--green); }
+.paper.done { border-color: var(--green); background: var(--green-tint); }
+.paper input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--green); }
+.paper > span { display: flex; flex-direction: column; gap: 2px; }
+.paper small { color: var(--ink-secondary); }

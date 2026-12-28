@@ -109,6 +109,21 @@ def init():
     with connect() as con:
         for statement in (postgres_schema() if config.DATABASE_URL else SCHEMA).split(";"):
             con.execute(statement)
+    upgrade()
+
+
+def upgrade():
+    """A database made by an earlier version keeps its old expenses table, so the newer columns are added to it."""
+    try:
+        with connect() as con:
+            con.execute("SELECT merchant, source FROM expenses LIMIT 0")
+        return
+    except Exception:
+        pass
+    with connect() as con:
+        con.execute("ALTER TABLE expenses ADD COLUMN merchant TEXT")
+        con.execute("ALTER TABLE expenses ADD COLUMN source TEXT")
+        con.execute("UPDATE expenses SET merchant = text, source = 'typing'")
 
 
 def rows(con, sql, *args):

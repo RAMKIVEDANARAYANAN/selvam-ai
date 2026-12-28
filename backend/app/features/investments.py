@@ -8,5 +8,5 @@ router = APIRouter()
 
 @router.get("/investments")
 def investments():
-    return {"summary": invest.summary(), "holdings": invest.HOLDINGS, "sips": invest.SIPS, "alerts": invest.alerts(),
+    return {"summary": invest.summary(), "holdings": invest.holdings(), "sips": invest.sips(), "alerts": invest.alerts(),
             "market": invest.market(), "guidance": invest.guidance()}

@@ -30,7 +30,7 @@ English notice. It reads your papers, tells you what is due, finds where you can
 | 🧾 | **TaxSaathi** | Donation and payment receipts in one place |
 | 💳 | **Card points and perks** | What points are worth, when they lapse, what they take off the trip goal, and which card to use |
 | 🛡️ | **Scam check** | Paste or snap a suspicious message and see or hear the warning signs |
-| ✨ | **Save smarter** | No-cost EMI and loan prepayment checks, avoidable charges, a yearly expense pot, warranties and forgotten money |
+| ✨ | **Save smarter** | Store price comparison, no-cost EMI and loan prepayment checks, avoidable charges, a yearly expense pot, warranties and forgotten money |
 
 `8 Sarvam products in the app` · `3 more in support` · `10 Indian languages and English` · `Voice in, voice out`
 
@@ -105,7 +105,7 @@ Selvam is built around four choices:
 | 5 | **Ask**: `What is due this week, and how much can I save on my bills?` and open **How Selvam worked this out** | 105B planning and tool calling |
 | 6 | **Transactions**: say or type `டீக்கு 100 ரூபாய்`, then search `petrol` or `காய்கறி` | Dictate, 105B, Prism and Token Factory |
 | 7 | **Transactions** → *Analyse a statement* → *Try sample: 12 months* | — (CSV is parsed by code) |
-| 8 | **Reports** → *Download plan (PDF)* | — |
+| 8 | **Family Hub** → *Our money plan* | — |
 | 9 | Pick **हिन्दी**, **తెలుగు** or another language at the top | Sarvam Translate |
 
 A guided tour inside the app walks through the same ground.
@@ -150,7 +150,7 @@ A flag is a question to check, not proof that anything is wrong.
 ### Life goal planner and financial plan PDF
 
 Short and long term goals (foreign trip, home, education, retirement), their cost after inflation, the monthly amount
-needed, priority and time to reach, with checks on emergency money and insurance cover. **Reports** turns it into a
+needed, priority and time to reach, with checks on emergency money and insurance cover. **Family Hub** turns it into a
 formatted PDF covering net worth, cash flow, protection, goals, the savings plan, actions and, if you uploaded a
 statement, a spending review.
 
@@ -175,11 +175,28 @@ One screen with four tabs. Every figure is worked out in code.
 | Tab | What it does |
 | --- | --- |
 | **Card points** | Cashback or travel value of each card's points, expiry warnings, perks, annual fee against rewards, the best card for each kind of spending, and what the points would take off the monthly amount for the foreign trip. A card statement can be read by Sarvam Vision into a draft |
+| **Before you buy** | Compares the prices you saw in different stores after card offers, cashback, exchange, delivery and EMI charges, says whether it fits this month's spare money, and can start a goal card to save for it. Screenshots can be read by Sarvam Vision into a draft. **Find prices** searches Google Shopping through SerpApi when `SERPAPI_KEY` is set; without a key it shows made-up listings, labelled as such |
 | **Check first** | Scam signs in a message or screenshot (plain rules, with Sarvam 105B able to add a warning but never to clear one); the real cost of a no-cost EMI including GST and fees; months and interest saved by paying a loan early |
 | **Find savings** | Subscriptions, price rises and avoidable bank charges from your statement; spare money that could earn more; an electricity slab watch |
 | **Keep track** | Yearly expenses split into monthly amounts; return and warranty dates; where to search for unclaimed deposits, PF, insurance and dividends |
 
 Cards, point values, electricity slabs and interest rates are sample figures. The scam check never says a message is safe.
+
+### Selvam, the helper
+
+Selvam, a gold coin with a leaf sprout, greets the family and keeps them company while the app searches prices,
+reads a document or checks a message. Animation stops for anyone who asks their device to reduce motion.
+
+**What can I do here?** On each screen Selvam offers a few one-tap actions, and Home starts with the one thing to
+do today. Investments shows gold, silver, shares, fixed deposits and mutual funds as animated cards, each with a
+plain explanation and a risk level. Their prices and rates are sample figures.
+
+### Level Up
+
+The **Level Up** screen has a money score in four parts, a
+logging streak, badges, goal cards for things like a phone or a concert, a monthly wrap to swipe and share, and a bill
+split. Casual lines appear in English, Tanglish or Hinglish. Badges come from what was actually done, only good habits
+are rewarded, amounts stay out of a shared wrap unless chosen, and names and UPI IDs never leave the browser.
 
 ### Money Twin
 
@@ -637,14 +654,16 @@ texted; without Twilio the message is shown as a preview.
 ## Data and limits
 
 - The household, salary, bills, transactions, goals, family members and investments are sample data.
-- FD rates and price trends are sample figures unless `MARKET_DATA_URL` is set.
+- "Hear today's summary" on Home reads out the next bill, money available, a missed SIP and one saving. Code picks the facts; Sarvam translates and speaks them.
+- With `SERPAPI_KEY`, Nifty 50, gold ETF and silver ETF prices come from Google Finance through SerpApi, fetched at most once a day (3 searches). Gold and silver are ETF unit prices, not jewellers' rates. Without a key they are samples.
+- FD rates are a table in `backend/app/invest.py`, updated by hand. Each row links to its source; not every row was read on the bank's own page. `MARKET_DATA_URL` replaces both.
 - There is no bank connection, payment or investment. Selvam cannot move money.
 - Guidance and nudges are general information, not advice from a SEBI-registered adviser.
 - Goal returns (6.5%, 9%, 11%) and inflation rates are assumptions, not forecasts.
 - Statement reading has been tried on the bundled samples, not on every bank's layout.
 - Tax receipts are organised, never judged eligible.
 - Languages other than English and the handwritten Tamil are machine translated, so wording can be uneven.
-- "Today" is fixed at 24 December 2026 (`DEMO_TODAY`) so that due dates stay meaningful.
+- "Today" is the real date in India. The sample household's dates move forward with it; set `DEMO_TODAY` to pin a day. The sample document images keep their printed dates.
 - The files in `samples/` are synthetic. **Do not upload real financial documents to this public site.**
 
 ## Credits

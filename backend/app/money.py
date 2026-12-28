@@ -13,7 +13,7 @@ CATEGORIES = ["Groceries", "Food and dining", "Fuel and travel", "Mobile and int
 NOT_SPENDING = ("Income", "Investments")
 DEFAULT_BUDGETS = {"Groceries": 12000, "Food and dining": 4000, "Fuel and travel": 8000, "Shopping": 5000,
                    "Mobile and internet": 2000}
-EARLIER_MONTHS = [("Sep", 48200), ("Oct", 61500), ("Nov", 52900)]  # sample totals before the current month
+EARLIER_MONTHS = [48200, 61500, 52900]  # sample totals for the three months before the sample transactions
 TAMIL_WORDS = [("Food and dining", r"டீ|காபி|சாப்பாடு|இட்லி|தோசை|உணவு|chai|tea|coffee|idli|dosa|lunch|dinner|breakfast|snack"),
                ("Fuel and travel", r"பெட்ரோல்|டீசல்|ஆட்டோ|பஸ்|auto|bus|cab|train"),
                ("Groceries", r"காய்கறி|மளிகை|பால்|vegetable|milk|rice|fruit"),
@@ -23,7 +23,7 @@ TAMIL_WORDS = [("Food and dining", r"டீ|காபி|சாப்பாட�
 
 def sample_rows() -> list[dict]:
     def t(day, merchant, description, amount, category, **more):
-        return dict(date=day, merchant=merchant, description=description, amount=amount, category=category,
+        return dict(date=config.sample(day), merchant=merchant, description=description, amount=amount, category=category,
                     account="Sample Bank", **more)
 
     return [t("2026-12-23", "Swiggy", "UPI payment", -1850, "Food and dining"),
@@ -66,6 +66,12 @@ def transactions(sid: str) -> dict:
     return {"source": source, "rows": rows[:500], "total": len(rows)}
 
 
+def months_before(first: date, back: int) -> date:
+    """The first day of the month that many months before."""
+    year, month = divmod(first.month - 1 - back, 12)
+    return date(first.year + year, month + 1, 1)
+
+
 def spending(sid: str) -> dict:
     """The latest month by category, and the months leading to it."""
     data = transactions(sid)
@@ -85,7 +91,10 @@ def spending(sid: str) -> dict:
     label = lambda m: date.fromisoformat(m + "-01").strftime("%b")
     trend = [{"label": label(m), "value": round(v)} for m, v in sorted(by_month.items())[-6:]]
     if not found:
-        trend = [{"label": name, "value": value} for name, value in EARLIER_MONTHS] + trend
+        first = date.fromisoformat(min(r["date"] for r in sample_rows())[:7] + "-01")
+        earlier = [{"label": months_before(first, back).strftime("%b"), "value": value}
+                   for back, value in zip((3, 2, 1), EARLIER_MONTHS)]
+        trend = (earlier + trend)[-6:]
     return {"source": data["source"], "month": date.fromisoformat(month + "-01").strftime("%b %Y"),
             "total": round(by_month.get(month, 0)),
             "categories": [{"label": k, "value": round(v)} for k, v in sorted(by_category.items(), key=lambda x: -x[1])],

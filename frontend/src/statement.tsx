@@ -1,3 +1,4 @@
+import { Working } from "./mascot";
 import { useRef, useState } from "react";
 import { api, useApi } from "./api";
 import { Button, MetricCard, SpendingBars, TrendChart } from "./ds";
@@ -35,7 +36,7 @@ export function Statement({ lang }: { lang: "en" | "ta" }) {
           <Button variant="secondary" disabled={busy} onClick={() => sample("statement_12_months.csv")}>{t("Try sample: 12 months", "மாதிரி: 12 மாதம்")}</Button>
           <Button variant="secondary" disabled={busy} onClick={() => sample("statement_december.pdf")}>{t("Try sample: December PDF", "மாதிரி: டிசம்பர் PDF")}</Button>
         </div>
-        {busy && <p className="note" role="status">{t("Reading the statement…", "படிக்கிறது…")}</p>}
+        {busy && <Working mood="think" lines={[t("Reading your statement", "Statement படிக்கிறேன்"), t("Sorting the spending", "செலவுகளைப் பிரிக்கிறேன்"), t("Spotting what repeats", "மீண்டும் வருவதைத் தேடுகிறேன்")]} />}
         {problem && <p className="note error" role="alert">{problem}</p>}
       </section>
       {a && <>

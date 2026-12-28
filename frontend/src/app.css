@@ -252,3 +252,8 @@ i.slab-ahead { background: #a9d3bd; }
 .listening [role="status"] { flex: 1; min-width: 140px; }
 .wave { display: inline-flex; align-items: center; gap: 3px; height: 34px; }
 .wave i { width: 4px; border-radius: 2px; background: var(--green-deep); transition: height .08s linear; }
+
+/* A link drawn as a button keeps the button's look; the card's link style would otherwise recolour it. */
+.sv-card a.sv-btn { font-size: 15px; line-height: 22px; font-weight: 700; color: var(--ink); text-decoration: none; }
+.sv-card a.sv-btn-primary { color: var(--on-green); }
+.sv-card a.sv-btn-quiet { color: var(--green-deep); }

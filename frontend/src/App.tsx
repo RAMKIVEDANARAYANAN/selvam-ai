@@ -2,6 +2,7 @@ import { useEffect, useState, type ComponentType } from "react";
 import type { ScreenProps } from "./api";
 import { BottomNav, Icon, SampleDataNotice, Sidebar } from "./ds";
 import { chosen, useTranslation } from "./i18n";
+import { Helper } from "./guide";
 import { Popup } from "./nudge";
 import { LanguagePicker } from "./picker";
 import { Tour } from "./tour";
@@ -16,6 +17,7 @@ const screens = Object.fromEntries(
 
 const readHash = () => {
   const [id, param] = location.hash.replace(/^#\/?/, "").split("/");
+  if (id === "reports") return { id: "family", param: "reports" };  // Reports is now part of the Family Hub
   return { id: id || (location.pathname === "/admin" ? "admin" : "home"), param };
 };
 
@@ -48,7 +50,7 @@ export function App() {
     <div className={`app route-${route.id}${tour >= 0 ? " touring" : ""}`} key={language} lang={language}>
       {tour >= 0 && <Tour step={tour} lang={lang} go={go} onStep={moveTour} />}
       {tour < 0 && route.id === "home" && <Popup lang={lang} go={go} />}
-      <div className="app-side"><Sidebar key={route.id} current={route.id} household="Sample family" user="Guest" lang={lang} onNavigate={go} /></div>
+      <div className="app-side"><Sidebar key={route.id} current={route.id} household="Rama Family" user="Guest" lang={lang} onNavigate={go} /></div>
       <main className="app-main">
         <div className="app-bar">
           <SampleDataNotice lang={lang} />
@@ -59,11 +61,12 @@ export function App() {
           }} />
         </div>
         <nav className="app-more" aria-label="More">
-          {["smart", "documents", "investments", "family", "transactions", "goals", "reports", "settings"].map((id) => <a key={id} href={`#${id}`}>{id === "smart" ? "Save smarter" : id}</a>)}
+          {["vibe", "smart", "documents", "investments", "family", "transactions", "goals", "settings"].map((id) => <a key={id} href={`#${id}`}>{id === "family" ? "Family Hub" : id === "smart" ? "Save smarter" : id === "vibe" ? "Level up" : id}</a>)}
         </nav>
         {Screen ? <Screen key={route.id} lang={lang} param={route.param} go={go} />
           : <Page title="Coming soon"><p className="note">This screen is not built yet.</p></Page>}
       </main>
+      <Helper key={route.id} lang={lang} route={route.id} nav={go} onTour={() => setTour(0)} />
       <div className="app-bottom"><BottomNav key={route.id} current={route.id} lang={lang} onNavigate={go} /></div>
     </div>
   );

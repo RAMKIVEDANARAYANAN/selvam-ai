@@ -1,8 +1,10 @@
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Art } from "../art";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AiTag } from "../ai";
 import { api, useApi, type ScreenProps } from "../api";
 import { Button, MetricCard, Tabs, TextField } from "../ds";
 import { chosen } from "../i18n";
+import { Says, Working } from "../mascot";
 import { AmountDue, Coins, PiggyBank, Wallet } from "../illustrations";
 import { Bars, CardFace, Ring, RiskMeter, SlabScale, Tile } from "../visuals";
 import { fmtDate, inr, Page, Status, words } from "../ui";
@@ -18,6 +20,7 @@ export default function Smart({ lang, param, go }: ScreenProps) {
   const [changed, setChanged] = useState<any>();
   const [problem, setProblem] = useState("");
   const [tab, setTab] = useState(param || "cards");
+  useEffect(() => { if (param) { setTab(param); setProblem(""); } }, [param]);
   const d = changed ?? loaded.data;
   // Every change returns the whole screen again, so all figures stay in step.
   const run: Run = (path, body, method) => api(path, body, method).then(
@@ -29,17 +32,18 @@ export default function Smart({ lang, param, go }: ScreenProps) {
       {d && <>
         <div className="tiles">
           <Tile art={<Coins />} prefix="₹" value={d.trip?.points_value ?? d.cards.reduce((n: number, c: any) => n + Math.max(c.cashback, c.travel), 0)}
-            label={t("in card points, best use", "Card points மதிப்பு")} onClick={() => setTab("cards")} />
+            label={t("in card points, best use", "Card points மதிப்பு")} onClick={() => go("smart/cards")} />
           <Tile art={<Wallet />} prefix="₹" value={d.findings.statement ? d.findings.subscriptions_yearly + d.findings.charges_total : 0}
-            label={d.findings.statement ? t("subscriptions and charges to review", "சரிபார்க்க வேண்டியவை") : t("add a statement to find out", "Statement சேர்க்கவும்")} onClick={() => setTab("find")} />
-          <Tile art={<PiggyBank />} prefix="₹" value={d.idle.extra_yearly} label={t("extra a year from idle money", "ஆண்டுக்கு கூடுதல்")} onClick={() => setTab("find")} />
-          <Tile art={<AmountDue />} value={d.alerts.length} label={t("dates coming up soon", "விரைவில் வரும் தேதிகள்")} onClick={() => setTab("track")} />
+            label={d.findings.statement ? t("subscriptions and charges to review", "சரிபார்க்க வேண்டியவை") : t("add a statement to find out", "Statement சேர்க்கவும்")} onClick={() => go("smart/find")} />
+          <Tile art={<PiggyBank />} prefix="₹" value={d.idle.extra_yearly} label={t("extra a year from idle money", "ஆண்டுக்கு கூடுதல்")} onClick={() => go("smart/find")} />
+          <Tile art={<AmountDue />} value={d.alerts.length} label={t("dates coming up soon", "விரைவில் வரும் தேதிகள்")} onClick={() => go("smart/track")} />
         </div>
-        <Tabs label="Ways to save smarter" value={tab} onChange={(id) => { setTab(id); setProblem(""); }}
-          items={[{ id: "cards", label: t("Card points", "Card points") }, { id: "check", label: t("Check first", "முதலில் சோதி") },
+        <Tabs label="Ways to save smarter" value={tab} onChange={(id) => go(`smart/${id}`)}
+          items={[{ id: "cards", label: t("Card points", "Card points") }, { id: "buy", label: t("Before you buy", "வாங்கும் முன்") }, { id: "check", label: t("Check first", "முதலில் சோதி") },
             { id: "find", label: t("Find savings", "சேமிப்பைக் கண்டுபிடி") }, { id: "track", label: t("Keep track", "கவனித்துக்கொள்") }]} />
         {problem && <p className="note error" role="alert">{problem}</p>}
         {tab === "cards" && <Cards d={d} t={t} run={run} />}
+        {tab === "buy" && <Buy d={d.buy} t={t} run={run} go={go} />}
         {tab === "check" && <Checks t={t} />}
         {tab === "find" && <Find d={d} t={t} go={go} />}
         {tab === "track" && <Track d={d} t={t} run={run} />}
@@ -86,7 +90,8 @@ function Snap({ label, path, onRead }: { label: string; path: string; onRead: (f
   };
   return (
     <>
-      <Button variant="secondary" icon="upload" disabled={busy} onClick={() => input.current?.click()}>{busy ? "Sarvam Vision is reading…" : label}</Button>
+      <Button variant="secondary" icon="upload" disabled={busy} onClick={() => input.current?.click()}>{label}</Button>
+      {busy && <Working mood="think" lines={["Let me read that for you", "Sarvam Vision is reading it", "Picking out the figures", "Almost there"]} />}
       <input ref={input} type="file" accept="image/png,image/jpeg,application/pdf" hidden aria-label={label}
         onChange={(e) => { const f = e.target.files?.[0]; if (f) send(f); e.target.value = ""; }} />
       {problem && <span className="note error" role="alert">{problem}</span>}
@@ -135,7 +140,7 @@ function Cards({ d, t, run }: { d: any; t: T; run: Run }) {
       {d.warning && <p className="sv-card note error">{d.warning}</p>}
       {d.trip && <Box title={t("Use points for the trip", "Points-ஐ பயணத்திற்கு")}
         note={t("The goal changes only when you actually use the points.", "Points பயன்படுத்தினால் மட்டுமே இலக்கு மாறும்.")}>
-        <p><span className="big-figure">✈️ {inr(d.trip.less)}</span> {t("less to set aside each month for", "மாதம் குறைவு:")} {d.trip.name}</p>
+        <p><span className="big-figure"><Art name="✈" /> {inr(d.trip.less)}</span> {t("less to set aside each month for", "மாதம் குறைவு:")} {d.trip.name}</p>
         <Bars items={[{ label: t("Needed each month now", "இப்போது மாதம் தேவை"), value: d.trip.before, text: inr(d.trip.before) },
           { label: t("With your points", "Points உடன்"), value: d.trip.after, text: inr(d.trip.after), best: true }]} />
       </Box>}
@@ -178,6 +183,126 @@ function Cards({ d, t, run }: { d: any; t: T; run: Run }) {
   );
 }
 
+// ---------- before you buy ----------
+
+const NUMBERS = ["price", "discount", "cashback", "exchange", "delivery", "emi_months", "emi_fee"];
+
+function Buy({ d, t, run, go }: { d: any; t: T; run: Run; go: (to: string) => void }) {
+  const [form, setForm] = useState<Values>();
+  const blank = (found: any = {}): Values => ({
+    product: found.product || (d.sample ? "" : d.item), store: found.store ?? "",
+    ...Object.fromEntries(NUMBERS.map((k) => [k, String(found[k] ?? (k === "price" ? "" : 0))])),
+  });
+  const best = d.offers[0];
+  const saveForIt = async () => {
+    try {
+      await api("/vibe/wants", { name: d.item.slice(0, 40), emoji: "🛍️", price: best.pay, saved: 0, monthly: d.afford.monthly });
+      go("vibe");
+    } catch (e: any) { alert(e.message); }
+  };
+  return (
+    <>
+      <p className="note">{t("You can also type what a store shows, or add a screenshot and check what Sarvam Vision reads. Edit a price to add your card offer.",
+        "விலையை நீங்களும் உள்ளிடலாம் அல்லது screenshot சேர்க்கலாம். Card தள்ளுபடியைச் சேர்க்க விலையை மாற்றுங்கள்.")}</p>
+      <FindPrices d={d} t={t} run={run} />
+      <div className="row">
+        <Button icon="plus" onClick={() => setForm(blank())}>{t("Add a price", "விலை சேர்")}</Button>
+        <Snap label={t("Read a screenshot", "Screenshot படி")} path="/smart/offers/read" onRead={(f) => setForm(blank(f))} />
+        {d.offers.length > 0 && <Button variant="quiet" onClick={() => run("/smart/offers", undefined, "DELETE")}>{t("Start over", "புதிதாகத் தொடங்கு")}</Button>}
+      </div>
+      {form && <Box title={t("Check the price and add it", "சரிபார்த்து சேர்")} note={t("Compare one product at a time. Leave 0 for anything the store does not offer.", "ஒரு பொருளை மட்டும் ஒப்பிடுங்கள்.")}>
+        <Form key={JSON.stringify(form)} t={t} initial={form} submit={t("Compare", "ஒப்பிடு")} onCancel={() => setForm(undefined)}
+          fields={[["product", t("Product", "பொருள்"), "text"], ["store", t("Store", "கடை"), "text"], ["price", t("Price shown (₹)", "காட்டும் விலை (₹)")],
+            ["discount", t("Offer on your card (₹)", "Card தள்ளுபடி (₹)")], ["cashback", t("Cashback later (₹)", "Cashback (₹)")],
+            ["exchange", t("Exchange value (₹)", "Exchange மதிப்பு (₹)")], ["delivery", t("Delivery fee (₹)", "Delivery கட்டணம் (₹)")],
+            ["emi_months", t("No-cost EMI months (0 = none)", "No-cost EMI மாதங்கள்")], ["emi_fee", t("EMI processing fee (₹)", "EMI fee (₹)")]]}
+          onSubmit={async (v) => { if (await run("/smart/offers", { ...v, ...Object.fromEntries(NUMBERS.map((k) => [k, Number(v[k])])) })) setForm(undefined); }} />
+      </Box>}
+      {best && <>
+        <Box title={d.item} note={d.sample ? t("Made-up sample prices. Add your own to replace them.", "மாதிரி விலைகள் (உண்மையல்ல).") : undefined}>
+          {d.offers.length > 1 && <Says mood="happy"><p><span className="big-figure">{inr(d.saving)}</span> {t(`saved by buying at ${best.store}`, `${best.store}-இல் வாங்கினால் மிச்சம்`)}</p></Says>}
+          {d.note && <p className="note">{d.note}</p>}
+          <Bars items={d.offers.map((o: any, i: number) => ({ label: o.store, value: o.real, text: inr(o.real), best: i === 0,
+            action: <span className="note">{t("Shown", "காட்டும் விலை")} {inr(o.price)} · {t("pay today", "இன்று")} {inr(o.pay)}
+              {o.emi_extra > 0 && ` · ${t("EMI adds", "EMI கூடுதல்")} ${inr(o.emi_extra)}`}
+              {!d.sample && <Button variant="quiet" onClick={() => setForm(blank(o))}>{t("Edit", "மாற்று")}</Button>}
+              {!d.sample && <Button variant="quiet" onClick={() => run(`/smart/offers/${o.id}`, undefined, "DELETE")}>{t("Remove", "நீக்கு")}</Button>}</span> }))} />
+          <p className="note">{t(`Your card points could take off up to ${inr(d.points)} more as cashback, at any store that accepts them.`,
+            `Card points மூலம் ${inr(d.points)} வரை குறையலாம்.`)}</p>
+        </Box>
+        <Box title={t("Can we afford it now?", "இப்போது வாங்க முடியுமா?")}>
+          <RiskMeter level={d.afford.level === "yes" ? "unknown" : d.afford.level === "careful" ? "medium" : "high"}
+            label={d.afford.level === "yes" ? t("Fits", "முடியும்") : d.afford.level === "careful" ? t("Careful", "கவனம்") : t("Wait", "காத்திருங்கள்")} />
+          <strong>{d.afford.verdict}</strong>
+          {d.afford.goal && <p className="note">{d.afford.goal}</p>}
+          <p className="note">{t("Also worth a look: waiting for a sale, last year's model, or a certified refurbished one.", "விற்பனை வரை காத்திருப்பது அல்லது பழைய மாடலும் பார்க்கலாம்.")}</p>
+          <div className="row">
+            <Button variant="secondary" onClick={saveForIt}>{t(`Save ${inr(d.afford.monthly)} a month for 6 months`, `6 மாதம், மாதம் ${inr(d.afford.monthly)} சேமி`)}</Button>
+            <Button variant="quiet" onClick={() => go("decisions")}>{t("See Money Twin", "Money Twin பார்")}</Button>
+          </div>
+        </Box>
+      </>}
+    </>
+  );
+}
+
+/** Searches for listed prices. Nothing is compared until the person ticks it. */
+function FindPrices({ d, t, run }: { d: any; t: T; run: Run }) {
+  const [query, setQuery] = useState("");
+  const [found, setFound] = useState<any>();
+  const [picked, setPicked] = useState<number[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const search = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setProblem(""); setFound(undefined); setPicked([]);
+    try { setFound(await api("/smart/offers/find", { query })); } catch (err: any) { setProblem(err.message); }
+    setBusy(false);
+  };
+  const add = async () => {
+    const item = found.item.slice(0, 80);
+    // Prices for one product only: a different product starts a new comparison.
+    if (!d.sample && d.offers.length && d.item !== item) {
+      if (!confirm(t(`Replace the comparison for ${d.item}?`, `${d.item} ஒப்பீட்டை மாற்றவா?`))) return;
+      if (!await run("/smart/offers", undefined, "DELETE")) return;
+    }
+    setBusy(true);
+    for (const i of picked) {
+      const r = found.results[i];
+      if (!await run("/smart/offers", { product: item, store: r.store, price: r.price, delivery: r.delivery })) break;
+    }
+    setBusy(false); setFound(undefined);
+  };
+  return (
+    <Box title={t("Find prices", "விலைகளைத் தேடு")} note={t("Only the product name is sent to the search service.", "பொருளின் பெயர் மட்டும் அனுப்பப்படும்.")}>
+      <form className="row" onSubmit={search}>
+        <div className="grow"><TextField label={t("Product", "பொருள்")} value={query} placeholder="iPhone 18 Pro 256 GB"
+          onChange={(e) => setQuery(e.target.value.slice(0, 80))} /></div>
+        <button className="sv-btn sv-btn-primary" type="submit" disabled={busy || query.trim().length < 3}>{t("Find prices", "விலை தேடு")}</button>
+      </form>
+      {problem && <p className="note error" role="alert">{problem}</p>}
+      {busy && !found && <Working lines={[t("I'm finding you the best match", "சிறந்த விலையைத் தேடுகிறேன்"), t("Peeking into the stores", "கடைகளைப் பார்க்கிறேன்"),
+        t("Lining up the prices", "விலைகளை வரிசைப்படுத்துகிறேன்"), t("Good deals hide well, one moment", "ஒரு நிமிடம்")]} />}
+      {found && <div className="stack" role="status">
+        {found.sample && <p className="note error">{t("Live search is off, so these are made-up listings for a demo. They are not real prices.",
+          "நேரடித் தேடல் இல்லை. இவை டெமோவுக்கான கற்பனை விலைகள்.")}</p>}
+        {!found.results.length && <p className="note">{t("Nothing was found. Try the full model name.", "எதுவும் கிடைக்கவில்லை.")}</p>}
+        {found.results.map((r: any, i: number) => <label key={i} className="check">
+          <input type="checkbox" checked={picked.includes(i)} onChange={(e) => setPicked(e.target.checked ? [...picked, i] : picked.filter((n) => n !== i))} />
+          <span className="grow"><strong>{inr(r.price)}</strong> · {r.store}{r.condition && <span className="chip bad">{r.condition}</span>}
+            <span className="note" translate="no"> {r.title}</span></span>
+          {r.link && <a href={r.link} target="_blank" rel="noreferrer">{t("View", "பார்")}</a>}
+        </label>)}
+        {found.results.length > 0 && <>
+          <p className="note">{t("Tick only the same model and storage. One price is kept for each store. Check the price on the store before buying.",
+            "ஒரே மாடலை மட்டும் தேர்வு செய்யுங்கள். வாங்கும் முன் கடையில் சரிபாருங்கள்.")}</p>
+          <div className="row"><Button disabled={busy || !picked.length} onClick={add}>{t(`Compare the ${picked.length} ticked`, `தேர்ந்த ${picked.length} ஒப்பிடு`)}</Button></div>
+        </>}
+      </div>}
+    </Box>
+  );
+}
+
 // ---------- check before you act ----------
 
 function Checks({ t }: { t: T }) {
@@ -213,6 +338,7 @@ function Scam({ t }: { t: T }) {
         <Button variant="quiet" onClick={() => { setText(SAMPLE_SCAM); setResult(undefined); }}>{t("Try a sample", "மாதிரி")}</Button>
       </div>
       {problem && <p className="note error" role="alert">{problem}</p>}
+      {busy && <Working mood="think" lines={[t("Let me look at this carefully", "கவனமாகப் பார்க்கிறேன்"), t("Checking for tricks", "மோசடி அறிகுறிகளைத் தேடுகிறேன்"), t("Don't tap anything yet", "இன்னும் எதையும் தொடாதீர்கள்")]} />}
       {result && <div className="stack scam-result" role="status">
         <RiskMeter level={result.level} label={result.level === "high" ? t("Danger", "ஆபத்து") : result.level === "medium" ? t("Careful", "கவனம்") : t("Check yourself", "சரிபாருங்கள்")} />
         <strong data-say>{result.verdict}</strong>
@@ -300,7 +426,7 @@ function Find({ d, t, go }: { d: any; t: T; go: (to: string) => void }) {
           {f.notes.map((n: string) => <p key={n} className="note">{n}</p>)}
         </Box>
         <Box title={t("Prices that went up", "உயர்ந்த விலைகள்")} note={f.rises.length ? undefined : t("No repeating payment has risen.", "உயர்வு இல்லை.")}>
-          {f.rises.map((r: any) => <div key={r.merchant} className="stack"><strong>📈 {r.merchant} <span className="note">+{inr(r.more_yearly)} {t("a year", "ஆண்டுக்கு")}</span></strong>
+          {f.rises.map((r: any) => <div key={r.merchant} className="stack"><strong><Art name="📈" /> {r.merchant} <span className="note">+{inr(r.more_yearly)} {t("a year", "ஆண்டுக்கு")}</span></strong>
             <Bars items={[{ label: t("Before", "முன்பு"), value: r.rose_from, text: inr(r.rose_from) }, { label: t("Now", "இப்போது"), value: r.amount, text: inr(r.amount), best: true }]} /></div>)}
         </Box>
         <Box title={t("Charges you can avoid", "தவிர்க்கக்கூடிய கட்டணங்கள்")} note={f.charges.length ? `${inr(f.charges_total)} · ${fmtDate(f.from)} – ${fmtDate(f.to)}` : t("No bank charges found.", "கட்டணம் இல்லை.")}>
@@ -321,7 +447,7 @@ function Find({ d, t, go }: { d: any; t: T; go: (to: string) => void }) {
         <Calculator t={t} path="/smart/power" submit={t("Check", "பார்")} initial={{ units: "330", days: "40", cycle: "60" }}
           fields={[["units", t("Units used so far", "இதுவரை units")], ["days", t("Days so far", "நாட்கள்")], ["cycle", t("Days in billing cycle", "Billing cycle நாட்கள்")]]}>
           {(r) => <>
-            <strong>💡 {r.advice}</strong>
+            <strong><Art name="💡" /> {r.advice}</strong>
             <SlabScale now={r.used} projected={r.projected} edges={r.slabs.map((s: any) => s[0]).filter(Boolean)} />
             <Lines rows={[[t("On track for", "எதிர்பார்ப்பு"), `${r.projected} units`], [t("Estimated bill", "மதிப்பிடப்பட்ட bill"), inr(r.cost)]]} />
           </>}

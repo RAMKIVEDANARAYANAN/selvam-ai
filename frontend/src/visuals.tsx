@@ -1,4 +1,5 @@
 /** Small pictures of figures. Every one also states its figure in words, so none depends on colour alone. */
+import { Art } from "./art";
 import type { ReactNode } from "react";
 import { useCountUp } from "./motion";
 
@@ -32,7 +33,7 @@ export const Ring = ({ share, centre, label, urgent }: { share: number; centre: 
 /** How worried to be, as three steps that light up. */
 export const RiskMeter = ({ level, label }: { level: "unknown" | "medium" | "high"; label: string }) => (
   <div className={`risk ${level}`}>
-    <span className="risk-icon" aria-hidden="true">{level === "high" ? "⛔" : level === "medium" ? "⚠️" : "🔎"}</span>
+    <span className="risk-icon" aria-hidden="true"><Art name={level === "high" ? "⛔" : level === "medium" ? "⚠" : "🔎"} /></span>
     <span className="risk-steps" aria-hidden="true">{[0, 1, 2].map((n) => <i key={n} className={n < { unknown: 1, medium: 2, high: 3 }[level] ? "on" : ""} />)}</span>
     <strong>{label}</strong>
   </div>

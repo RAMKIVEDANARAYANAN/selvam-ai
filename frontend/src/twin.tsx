@@ -1,3 +1,5 @@
+import { Art } from "./art";
+import { Working } from "./mascot";
 import { useEffect, useState, type FormEvent } from "react";
 import { AiTag } from "./ai";
 import { api, useApi } from "./api";
@@ -71,6 +73,7 @@ export function MoneyTwin({ lang }: { lang: Lang }) {
           <button className="sv-btn sv-btn-primary" type="submit" disabled={busy || question.trim().length < 3}>{busy ? t("Reading…", "படிக்கிறது…") : t("Ask", "கேள்")}</button>
           <AiTag>Sarvam 105B</AiTag>
         </form>
+        {busy && <Working mood="think" lines={[t("Picturing your future", "எதிர்காலத்தைக் கற்பனை செய்கிறேன்")]} />}
         {drafts && <div className="stack confirm-expense">
           <strong>{t("Is this what you meant?", "இதைத்தான் கேட்டீர்களா?")}</strong>
           {drafts.map((x, i) => <p key={i} className="note"><strong>{t(EVENTS[x.type].en, EVENTS[x.type].ta)}</strong> ({x.month}) · {summary(x)}</p>)}
@@ -78,9 +81,9 @@ export function MoneyTwin({ lang }: { lang: Lang }) {
             <Button variant="quiet" onClick={() => setDrafts(undefined)}>{t("No", "இல்லை")}</Button></div>
         </div>}
         <div className="events">{Object.entries(EVENTS).map(([type, x]) => <button key={type} type="button" className="event" onClick={() => add(type)}>
-          <span aria-hidden="true">{x.icon}</span>{t(x.en, x.ta)}</button>)}</div>
+          <span aria-hidden="true"><Art name={x.icon} /></span>{t(x.en, x.ta)}</button>)}</div>
         {events.map((x, i) => <div key={i} className="stack confirm-expense">
-          <div className="row"><strong>{EVENTS[x.type].icon} {t(EVENTS[x.type].en, EVENTS[x.type].ta)}</strong>
+          <div className="row"><strong><Art name={EVENTS[x.type].icon} /> {t(EVENTS[x.type].en, EVENTS[x.type].ta)}</strong>
             <Button variant="quiet" onClick={() => setEvents(events.filter((_, n) => n !== i))}>{t("Remove", "நீக்கு")}</Button></div>
           <div className="g3">
             <label className="pick">{t("Starting month", "தொடங்கும் மாதம்")}
@@ -109,9 +112,10 @@ function Outcome({ r, t, changed }: { r: any; t: (en: string, ta: string) => str
     : !changed || !g.slip ? g.after : `${g.before} → ${g.after} (${Math.abs(g.slip)} ${Math.abs(g.slip) === 1 ? t("month", "மாதம்") : t("months", "மாதம்")} ${g.slip > 0 ? t("later", "தாமதம்") : t("sooner", "முன்பே")})`;
   const now = changed ? r.plan : r.base;
   // How far off each goal is, on one scale: the latest year among them fills the bar.
-  const year = (s: string | null) => (s && s !== "Reached" ? Number(s.slice(-4)) : s ? 2027 : 0);
-  const last = Math.max(...r.goals.map((g: any) => year(g.after)), 2028);
-  const reach = (s: string | null) => (s ? Math.max(4, (100 * (year(s) - 2026)) / (last - 2026)) : 100);
+  const thisYear = Number(r.months[0].slice(-4));
+  const year = (s: string | null) => (s && s !== "Reached" ? Number(s.slice(-4)) : s ? thisYear : 0);
+  const last = Math.max(...r.goals.map((g: any) => year(g.after)), thisYear + 2);
+  const reach = (s: string | null) => (s ? Math.max(4, (100 * (year(s) - thisYear + 1)) / (last - thisYear + 1)) : 100);
   return (
     <div className="stack" role="status">
       <div className="tiles">
@@ -125,7 +129,7 @@ function Outcome({ r, t, changed }: { r: any; t: (en: string, ta: string) => str
       <Chart months={r.months} series={series} title={t("Money in hand: bank plus emergency savings", "கையிருப்பு: வங்கி + அவசர நிதி")} />
       <h3>{t("When each goal is reached", "இலக்குகளை எட்டும் காலம்")}</h3>
       <div className="bars">{r.goals.map((g: any) => <div key={g.id} className="bar">
-        <span className="bar-head"><span>{g.name}</span><strong className={g.lost || g.slip > 0 ? "late" : ""}>{g.lost || g.slip > 0 ? "⏳ " : ""}{goal(g)}</strong></span>
+        <span className="bar-head"><span>{g.name}</span><strong className={g.lost || g.slip > 0 ? "late" : ""}>{(g.lost || g.slip > 0) && <><Art name="clock" /> </>}{goal(g)}</strong></span>
         <span className="bar-track" aria-hidden="true"><i className={g.lost ? "lost" : g.slip > 0 ? "slipped" : "best"} style={{ width: `${reach(g.after)}%` }} /></span>
       </div>)}</div>
       <details><summary>{t("See the figures month by month", "மாதவாரியாகப் பார்")}</summary>
@@ -140,7 +144,7 @@ function Outcome({ r, t, changed }: { r: any; t: (en: string, ta: string) => str
 
 const Stat = ({ icon, label, value, note, tone }: { icon: string; label: string; value: string; note?: string; tone?: string }) => (
   <div className={`sv-card tile ${tone ?? ""}`}>
-    <span className="stat-icon" aria-hidden="true">{icon}</span>
+    <span className="stat-icon" aria-hidden="true"><Art name={icon} /></span>
     <span className="step-text"><span className="note">{label}</span><strong>{value}</strong>{note && <span className="note">{note}</span>}</span>
   </div>
 );

@@ -1,6 +1,7 @@
+import { Art } from "./art";
 import { useEffect, useState } from "react";
 import { useApi } from "./api";
-import { Button, Icon } from "./ds";
+import { Button } from "./ds";
 import { fmtDate, inr, words } from "./ui";
 
 type Lang = "en" | "ta";
@@ -40,7 +41,7 @@ export function Popup({ lang, go }: { lang: Lang; go: (to: string) => void }) {
   return (
     <div className="popup sv-card" data-kind={due ? "due" : "nudge"} role="dialog" aria-label={due ? t("Payment reminder", "கட்டண நினைவூட்டல்") : t("Saving nudge", "சேமிப்பு நினைவூட்டல்")}>
       <button type="button" className="popup-close" aria-label={t("Close", "மூடு")} onClick={() => close()}>×</button>
-      <div className="row"><Icon name={due ? "bell" : "sparkles"} size={20} />
+      <div className="row"><Art name={due ? "bell" : "sparkles"} size={32} />
         <h2>{due ? t("Do not miss these", "இவற்றைத் தவறவிடாதீர்கள்") : pick(nudge.title, lang)}</h2></div>
       {due ? <>
         <ul className="popup-list">
@@ -69,7 +70,7 @@ export function SafeStrip({ lang, go }: { lang: Lang; go: (to: string) => void }
   if (!data) return null;
   return (
     <div className="sv-card safe-strip">
-      <Icon name="piggy-bank" size={22} />
+      <Art name="piggy-bank" size={38} />
       <span className="step-text"><strong>{t("Safe to save this month", "இந்த மாதம் பாதுகாப்பாக சேமிக்கலாம்")}: {inr(data.safe)}</strong>
         <span className="note">{t("Got ₹100? A chai and idli's worth can start today.", "₹100 இருக்கா? இன்றே தொடங்கலாம்.")}</span></span>
       <Button variant="secondary" onClick={() => go("save")}>{t("Show me", "காட்டு")}</Button>

@@ -1,4 +1,5 @@
 """Sample household. The school fee is left out on purpose: uploading its notice creates it."""
+from . import config
 from .db import insert, paise
 
 BALANCE = 185000  # sample money in the household's accounts, in rupees
@@ -14,7 +15,7 @@ def seed(con, sid):
     ]
     for type_, title, provider, amount, due, status, late in bills:
         insert(con, "obligations", sid=sid, type=type_, title=title, provider=provider, amount=paise(amount),
-               due=due, status=status, late_fee=paise(late) if late else None, source="Sample data")
+               due=config.sample(due), status=status, late_fee=paise(late) if late else None, source="Sample data")
     insert(con, "opportunities", sid=sid, category="Broadband", title="Move to the 100 Mbps yearly plan",
            why="Your sample usage stays well inside the lower plan.", source="Sample data", current=paise(999),
            alternative=paise(799), saving=paise(200), per="month", state="potential")
